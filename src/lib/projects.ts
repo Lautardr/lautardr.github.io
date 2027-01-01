@@ -8,6 +8,7 @@ export type ProjectCard = {
   description: string;
   tech: string[];
   circuit?: ProjectEntry["circuit"];
+  drawing?: ProjectEntry["drawing"];
   image?: ProjectEntry["image"];
   featured: boolean;
   /** Link to the repo, when it is public. */
@@ -29,6 +30,7 @@ function toCard(entry: ProjectEntry, repo?: Repo): ProjectCard {
     description: text?.description ?? repo?.description ?? t.projects.missingDescription,
     tech: entry.tech ?? (repo?.language ? [repo.language] : []),
     circuit: entry.circuit,
+    drawing: entry.drawing,
     image: entry.image,
     featured: entry.featured ?? false,
     url: entry.privateCode ? undefined : repo?.html_url,

@@ -39,7 +39,11 @@
   object-fit: cover;
 }
 
-.panel path {
+.road,
+.edge,
+.lap,
+.line,
+.lineChecks {
   fill: none;
 }
 
@@ -58,17 +62,6 @@
 .edge {
   stroke: var(--panel-edge);
   stroke-width: 12;
-}
-
-.kerb {
-  stroke: #ffffff;
-  stroke-width: 16;
-}
-
-.kerbStripes {
-  stroke: #d93a26;
-  stroke-width: 16;
-  stroke-dasharray: 4;
 }
 
 .line {

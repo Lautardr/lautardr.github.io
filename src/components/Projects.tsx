@@ -4,6 +4,7 @@ import { getRepos } from "@/lib/github";
 import { miniCircuit } from "@/lib/miniCircuit";
 import { buildCards, type ProjectCard } from "@/lib/projects";
 import { RepoIcon } from "./Icons";
+import { ProjectDrawing } from "./ProjectDrawing";
 import { Section } from "./Section";
 import { Text } from "./Todo";
 import styles from "./Projects.module.css";
@@ -36,19 +37,14 @@ function Card({ card }: { card: ProjectCard }) {
           <img src={image} alt={card.image!.alt} loading="lazy" width={640} height={360} />
         ) : (
           <svg viewBox="0 0 320 180" aria-hidden="true">
-            {!card.comingSoon && (
-              <>
-                <path className={styles.kerb} d={circuit.kerbs} />
-                <path className={styles.kerbStripes} d={circuit.kerbs} />
-                <path className={styles.edge} d={circuit.road} />
-              </>
-            )}
+            {!card.comingSoon && <path className={styles.edge} d={circuit.road} />}
             <path className={styles.road} d={circuit.road} />
             <path className={styles.lap} d={circuit.road} pathLength={100} />
             <g transform={`translate(${circuit.start.x} ${circuit.start.y}) rotate(${circuit.start.angle})`}>
               <path className={styles.line} d="M0-6V6" />
               <path className={styles.lineChecks} d="M0-6V6" />
             </g>
+            {card.drawing && <ProjectDrawing name={card.drawing} {...circuit.middle} />}
           </svg>
         )}
         {card.comingSoon && <span className={styles.badge}>{t.projects.comingSoon}</span>}
