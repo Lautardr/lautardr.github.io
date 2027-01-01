@@ -29,7 +29,7 @@ function Card({ card }: { card: ProjectCard }) {
   const image = card.image && publicFile(card.image.file);
   const circuit = miniCircuit(card.title);
   return (
-    <li className={`${styles.card} ${card.featured ? styles.featured : ""} ${card.url ? styles.live : ""}`}>
+    <li className={`${styles.card} ${card.featured ? styles.featured : ""} ${card.comingSoon ? "" : styles.live}`}>
       <div className={styles.panel}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- static export, no image server
@@ -40,13 +40,14 @@ function Card({ card }: { card: ProjectCard }) {
             <path className={styles.lap} d={circuit} pathLength={100} />
           </svg>
         )}
-        {!card.url && <span className={styles.badge}>{t.projects.comingSoon}</span>}
+        {card.comingSoon && <span className={styles.badge}>{t.projects.comingSoon}</span>}
       </div>
       <h3 className={styles.name}>{card.title}</h3>
       <p>
         <Text>{card.description}</Text>
       </p>
       {card.tech.length > 0 && <p className={styles.tech}>{card.tech.join(", ")}</p>}
+      {!card.url && !card.comingSoon && <p className={styles.tech}>{t.projects.privateCode}</p>}
       {card.url && (
         <a className={styles.link} href={card.url} aria-label={`${card.title}: ${t.projects.viewRepo}`}>
           <RepoIcon />

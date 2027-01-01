@@ -31,6 +31,7 @@ export const en = {
     title: "Projects",
     intro: "Each project gets its own circuit, drawn from its name. Dashed ones are still under construction.",
     comingSoon: "Coming soon",
+    privateCode: "The code is private.",
     viewRepo: "View on GitHub",
     missingDescription: "TODO: add a description to this repo on GitHub",
   },

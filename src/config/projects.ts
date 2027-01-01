@@ -18,6 +18,8 @@ export type ProjectEntry = {
   /** Featured cards are larger and come first. */
   featured?: boolean;
   hidden?: boolean;
+  /** Finished work whose code is not public: shown without a link and without "coming soon". */
+  privateCode?: boolean;
 };
 
 /** Cards appear in this order. Public repos not listed here follow, newest first. */
@@ -69,8 +71,8 @@ export const projects: ProjectEntry[] = [
   },
   {
     id: "recube-block-creator",
-    // Hidden until Recube confirms it can be shown.
-    hidden: true,
+    // Shown with permission, without a link to the code.
+    privateCode: true,
     tech: ["Laravel", "Three.js"],
     text: {
       en: {
@@ -85,7 +87,9 @@ export const projects: ProjectEntry[] = [
 /** Public repos that should never appear (the profile README repo, for example). */
 export const hiddenRepos: string[] = [
   "lautardr",
-  // Hidden until they are cleaned up and have a description. Remove a line to show the repo again.
+  // This website.
+  "lautardr.github.io",
+  // Not shown for now. Remove a line to show the repo.
   "TM",
   "scooby-doo",
 ];

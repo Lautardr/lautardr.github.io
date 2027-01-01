@@ -9,8 +9,9 @@ export type ProjectCard = {
   tech: string[];
   image?: ProjectEntry["image"];
   featured: boolean;
-  /** Undefined means "coming soon". */
+  /** Link to the repo, when it is public. */
   url?: string;
+  comingSoon: boolean;
 };
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
@@ -28,7 +29,8 @@ function toCard(entry: ProjectEntry, repo?: Repo): ProjectCard {
     tech: entry.tech ?? (repo?.language ? [repo.language] : []),
     image: entry.image,
     featured: entry.featured ?? false,
-    url: repo?.html_url,
+    url: entry.privateCode ? undefined : repo?.html_url,
+    comingSoon: !repo && !entry.privateCode,
   };
 }
 

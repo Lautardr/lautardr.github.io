@@ -30,6 +30,8 @@ npm run check     # after a build: layout, car and behaviour checks, screenshots
 **Coming soon cards:** add `repo: "name-of-the-repo"` to the entry. Once that repo is public, the next
 build links to it. Public repos not listed in the file appear after the listed ones; forks never do.
 
+**Private work:** `privateCode: true` shows a finished project without a link to its code.
+
 **French:** create `src/content/fr.ts` with the type `Content`, register it in `src/content/index.ts`, and add
 an `fr` text to each project. A `/fr` route and a language link are still to be built.
 
@@ -39,15 +41,16 @@ Repos are read once, at build time. If GitHub can't be reached the build still s
 projects, and prints a `[github]` warning. To show new repos, build again.
 If a shared build server hits GitHub's rate limit, set a `GITHUB_TOKEN` environment variable there. Never commit it.
 
-## Before publishing
+## Publish
 
-1. Set `showTodos: false` in `src/config/site.ts`.
-2. Set `url` in the same file to the public address.
-3. The code of a public repo is readable by anyone, including hidden entries. Remove the Recube entry from
-   `src/config/projects.ts` (and from the Git history) or keep this repo private until Recube agrees.
+The site is made for GitHub Pages, in a public repo named `lautardr.github.io`.
 
-## Publish for free
+1. Create that empty repo on GitHub, and choose **Settings > Pages > Source: GitHub Actions**.
+2. Push the `main` branch.
 
-- **Vercel or Cloudflare Pages:** import the repo. Build command `npm run build`, output folder `out`. Works with private repos.
-- **GitHub Pages:** serve `out` from a GitHub Actions workflow. If the address ends in a folder, such as
-  `/portfolio`, build with `NEXT_PUBLIC_BASE_PATH=/portfolio`.
+`.github/workflows/publish.yml` then builds and publishes the site on every push, and once a day so that new
+repos show up. GitHub pauses the daily run after 60 days without activity in the repo; it can be turned back on in
+the Actions tab.
+
+For another address, change `url` in `src/config/site.ts`. If the address ends in a folder, such as `/portfolio`,
+also build with `NEXT_PUBLIC_BASE_PATH=/portfolio`.

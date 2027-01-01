@@ -5,7 +5,7 @@
 export const site = {
   name: "Romain Lautard",
   /** Public address once published, e.g. "https://example.com". Used for share previews. */
-  url: null as string | null,
+  url: "https://lautardr.github.io" as string | null,
 
   githubUser: "lautardr",
   links: {
@@ -19,5 +19,5 @@ export const site = {
   cvFileFrench: "romain-lautard-cv-fr.pdf",
 
   /** Set to false before publishing to hide every remaining TODO. */
-  showTodos: true,
+  showTodos: false,
 };
