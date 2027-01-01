@@ -51,3 +51,10 @@
   transform: scale(0.95);
   transition-duration: 0.1s;
 }
+
+/* Keeps two buttons side by side on small phones. */
+@media (max-width: 29.99rem) {
+  .button svg {
+    display: none;
+  }
+}

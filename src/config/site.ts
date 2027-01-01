@@ -10,14 +10,13 @@ export const site = {
   githubUser: "lautardr",
   links: {
     github: "https://github.com/lautardr",
-    /** TODO: full LinkedIn profile URL */
-    linkedin: null as string | null,
-    /** TODO: the address you want recruiters to use (it will be public) */
-    email: null as string | null,
+    linkedin: "https://www.linkedin.com/in/romain-lautard-2b8b6a153/" as string | null,
+    email: "rom1.lautard@gmail.com" as string | null,
   },
 
-  /** Put the PDF in /public with this name. The button turns on at the next build. */
+  /** PDFs in /public. A missing file turns its link off at the next build. */
   cvFile: "romain-lautard-cv.pdf",
+  cvFileFrench: "romain-lautard-cv-fr.pdf",
 
   /** Set to false before publishing to hide every remaining TODO. */
   showTodos: true,

@@ -9,6 +9,7 @@ import styles from "./Hero.module.css";
 export function Hero() {
   const { hero } = t;
   const cv = publicFile(site.cvFile);
+  const cvFrench = publicFile(site.cvFileFrench);
   return (
     <Section id="top" sector={1} lane="right" laneWidth="36%" labelledBy="name">
       <div className={styles.hero}>
@@ -18,7 +19,7 @@ export function Hero() {
             <span key={word} className={styles.word} aria-hidden="true">
               {[...word].map((letter, i) => (
                 <span key={i} className={styles.letter}>
-                  {letter}
+                  <span className={styles.glyph}>{letter}</span>
                 </span>
               ))}
             </span>
@@ -40,6 +41,11 @@ export function Hero() {
           <Button href={cv} icon={<DownloadIcon />} variant="outline" download>
             {cv ? hero.cv : hero.cvMissing}
           </Button>
+          {cvFrench && (
+            <a className={styles.french} href={cvFrench} hrefLang="fr" download>
+              {hero.cvFrench}
+            </a>
+          )}
         </div>
       </div>
     </Section>

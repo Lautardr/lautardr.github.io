@@ -29,7 +29,7 @@ export const projects: ProjectEntry[] = [
     text: {
       en: {
         title: "F1 race prediction",
-        description: "A machine learning project in Python that sets out to predict Formula 1 races.",
+        description: "A machine learning model in Python, built on real race data. The goal is to beat the starting grid at predicting results.",
       },
     },
   },

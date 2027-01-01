@@ -23,17 +23,31 @@
   white-space: nowrap;
 }
 
-/* Wide letters, like the ones painted on a track. They stretch when touched. */
-.letter {
+/*
+ * Wide letters, like the ones painted on a track. They stretch upwards under the cursor.
+ * The outer box never changes size, so nothing moves out from under the pointer.
+ */
+.letter,
+.glyph {
   display: inline-block;
+}
+
+.glyph {
   font-variation-settings: "wght" 840, "wdth" 108;
-  transition: font-variation-settings 0.7s var(--spring);
+  pointer-events: none;
+  transform-origin: 50% 82%;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) {
-  .letter:hover {
-    font-variation-settings: "wght" 900, "wdth" 150;
-    transition-duration: 0.25s;
+  .letter:hover .glyph {
+    transform: scaleY(1.16);
+  }
+
+  /* Neighbours follow a little, which makes a wave as the cursor moves along. */
+  .letter:hover + .letter .glyph,
+  .letter:has(+ .letter:hover) .glyph {
+    transform: scaleY(1.07);
   }
 }
 
@@ -69,4 +83,14 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.french {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding-inline: 0.5rem;
+  color: var(--blue);
+  font-weight: 700;
+  text-underline-offset: 0.25em;
 }

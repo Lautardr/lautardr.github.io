@@ -26,10 +26,11 @@ export const en = {
     facts: [
       { term: "Looking for", value: "Internship in data analysis or AI" },
       { term: "From", value: "April 2027, for 4 to 6 months" },
-      { term: "Where", value: "Paris or London" },
+      { term: "Where", value: "Paris or London, right to work in both" },
     ],
     github: "GitHub",
     cv: "Download CV",
+    cvFrench: "CV in French",
     cvMissing: "CV coming soon",
   },
   projects: {
@@ -42,25 +43,39 @@ export const en = {
   about: {
     title: "About",
     paragraphs: [
-      "I started out in mechanical engineering at UCL and now study data and AI at ECE Paris, where I'm in the third year of my Bachelor's. I've also worked as a software development intern at Recube.",
-      "I'm bilingual in French and English. Away from the screen I follow Formula 1, drive karts and ski, and I spent six years as a fencing coach.",
+      "I started out in mechanical engineering at UCL and now study data and AI at ECE Paris, where I'm in the third year of my Bachelor's. I've also worked as an analyst intern at a gas trading consultancy and as a software development intern at a video game company.",
+      "I'm bilingual in French and English, and speak intermediate Spanish. Away from the screen I follow Formula 1, drive karts and ski, and I spent eight years as a fencing coach.",
     ],
     timelineTitle: "Timeline",
     timeline: [
       {
-        when: "TODO: dates",
+        when: "2021 to 2024",
         title: "Mechanical engineering, UCL",
         detail: "Certificate of Higher Education",
       },
-      { when: "TODO: dates", title: "Exchange in London", detail: "Dean's List" },
       {
-        when: "TODO: dates",
-        title: "Software development internship, Recube",
-        detail: "TODO: one line on what you did",
+        when: "2024 and 2025",
+        title: "IT support and analyst internships, Ulysse Advisory",
+        detail:
+          "Supported client projects with database management, gas market research and presentations, and ran the company's IT support.",
       },
-      { when: "Now", title: "Bachelor Data & AI, ECE Paris", detail: "Third year" },
       {
-        when: "April 2027",
+        when: "2024 to 2027",
+        title: "Bachelor Data & AI, ECE Paris",
+        detail: "Now in my third year",
+      },
+      {
+        when: "Spring 2026",
+        title: "Exchange semester, OMNES Education London School",
+        detail: "Dean's List",
+      },
+      {
+        when: "April to June 2026",
+        title: "Software development internship, Recube",
+        detail: "Designed and built a web application in JavaScript and PHP for the design team",
+      },
+      {
+        when: "From April 2027",
         title: "Internship in data analysis or AI",
         detail: "4 to 6 months, in Paris or London",
       },
@@ -69,10 +84,15 @@ export const en = {
   skills: {
     title: "Skills",
     items: [
-      { name: "Python", note: "The language of my F1 race prediction project." },
-      { name: "SQL", note: "TODO: where you have used it" },
+      { name: "Python", note: "My main language for data and machine learning, with pandas and scikit-learn." },
+      { name: "SQL", note: "Behind the SQLite database of my budget tracker." },
       { name: "Flask", note: "The web framework behind my budget tracker." },
-      { name: "Laravel", note: "TODO: where you have used it" },
+      { name: "Laravel", note: "The PHP framework I used during my internship at Recube." },
+      { name: "PHP", note: "Used for the web application I built at Recube." },
+      { name: "JavaScript", note: "Used for the same web application at Recube." },
+      { name: "React", note: "TODO: where you have used it" },
+      { name: "HTML", note: "For the pages of my budget tracker." },
+      { name: "Java", note: "TODO: where you have used it" },
     ],
   },
   contact: {

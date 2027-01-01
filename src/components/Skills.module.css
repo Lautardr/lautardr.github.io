@@ -5,8 +5,14 @@
 
 .list {
   display: grid;
-  gap: 1.75rem;
+  gap: 1.75rem 2rem;
   margin-top: 2rem;
+}
+
+@media (min-width: 40rem) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .name {
@@ -14,13 +20,14 @@
   max-width: 100%;
   margin-bottom: 0.35rem;
   color: var(--blue);
-  font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem);
+  font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem);
   font-variation-settings: "wght" 700, "wdth" 100;
-  transition: font-variation-settings 0.7s var(--spring);
+  transform-origin: left;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (hover: hover) {
   .list li:hover .name {
-    font-variation-settings: "wght" 800, "wdth" 132;
+    transform: scaleX(1.08);
   }
 }

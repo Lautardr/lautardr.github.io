@@ -25,7 +25,7 @@ npm run check     # after a build: layout, car and behaviour checks, screenshots
 | Colours, font sizes, spacing | `src/app/globals.css` |
 | Shape of the circuit | `src/lib/circuit.ts` |
 
-**CV:** put the PDF at `public/romain-lautard-cv.pdf` and rebuild. The button turns on by itself.
+**CV:** replace `public/romain-lautard-cv.pdf` (English) or `public/romain-lautard-cv-fr.pdf` (French) and rebuild.
 
 **Coming soon cards:** add `repo: "name-of-the-repo"` to the entry. Once that repo is public, the next
 build links to it. Public repos not listed in the file appear after the listed ones; forks never do.
@@ -41,7 +41,7 @@ If a shared build server hits GitHub's rate limit, set a `GITHUB_TOKEN` environm
 
 ## Before publishing
 
-1. Fill in the TODOs, then set `showTodos: false` in `src/config/site.ts`.
+1. Set `showTodos: false` in `src/config/site.ts`.
 2. Set `url` in the same file to the public address.
 3. The code of a public repo is readable by anyone, including hidden entries. Remove the Recube entry from
    `src/config/projects.ts` (and from the Git history) or keep this repo private until Recube agrees.
