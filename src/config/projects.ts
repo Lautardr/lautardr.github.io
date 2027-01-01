@@ -88,7 +88,7 @@ export const projects: ProjectEntry[] = [
   {
     id: "f1-race-prediction",
     circuit: "street",
-    drawing: "grid",
+    drawing: "flag",
     // repo: "name-of-the-repo",
     tech: ["Python", "Machine learning"],
     text: {

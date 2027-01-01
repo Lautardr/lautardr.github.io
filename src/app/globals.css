@@ -20,6 +20,7 @@
   --panel-track: #3c4856;
   --panel-edge: #ffffff;
   --panel-plan: #3c4856;
+  --panel-icon: #12263a;
   --shadow: rgb(18 38 58 / 0.22);
 
   --font-display: var(--font-anybody), "Arial Black", sans-serif;
@@ -60,6 +61,7 @@
   --panel-track: #0f1d31;
   --panel-edge: #93a8c0;
   --panel-plan: #93a8c0;
+  --panel-icon: #e4ecf5;
   --shadow: rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
