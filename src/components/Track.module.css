@@ -123,23 +123,20 @@
   background: radial-gradient(closest-side, var(--flood), transparent);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .car,
-    .trail {
-      animation-duration: auto;
-      animation-fill-mode: both;
-      animation-timing-function: var(--drive, linear);
-      animation-timeline: scroll(root);
-    }
+@supports (animation-timeline: scroll()) {
+  .host:not([data-scripted]) :is(.car, .trail) {
+    animation-duration: auto;
+    animation-fill-mode: both;
+    animation-timing-function: var(--drive, linear);
+    animation-timeline: scroll(root);
+  }
 
-    .car {
-      animation-name: drive;
-    }
+  .host:not([data-scripted]) .car {
+    animation-name: drive;
+  }
 
-    .trail {
-      animation-name: draw;
-    }
+  .host:not([data-scripted]) .trail {
+    animation-name: draw;
   }
 }
 

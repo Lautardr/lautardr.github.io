@@ -1,7 +1,7 @@
 // Checks the exported site at three widths in both themes, in parallel, and saves screenshots to ./screenshots.
 // Usage: npm run build && npm run check
 import { mkdir } from "node:fs/promises";
-import { chromium } from "playwright";
+import { chromium, devices, firefox, webkit } from "playwright";
 import { serve } from "./serve.mjs";
 
 const sizes = [[360, 740], [768, 1024], [1440, 900]];
@@ -147,9 +147,16 @@ async function behaviour() {
   expect(unnamed === 0, `${unnamed} links or buttons without a name or target`);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("[data-car]")).pointerEvents === "none"), "car blocks clicks");
 
+  // Reduced motion: no movement for a small scroll, but the car is never left behind.
   const calm = await open({ reducedMotion: "reduce" });
+  const after = async (top) => {
+    await calm.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top);
+    await calm.waitForTimeout(200);
+    return distance(calm);
+  };
+  expect((await after(20)) === (await after(80)), "car moves continuously with reduced motion");
   await toEnd(calm);
-  expect((await distance(calm)) === 0, "car moves with reduced motion");
+  expect((await distance(calm)) > 99.9, "car is left behind with reduced motion");
 
   // Pretend scroll-driven animations don't exist.
   const old = await open({}, () => {
@@ -169,11 +176,77 @@ async function behaviour() {
   console.log(`${problems.length ? "FAIL" : "ok  "} behaviour`, problems.join("\n     "));
 }
 
+/** Real phone engines: Safari (WebKit), Chrome on Android and Firefox, with and without reduced motion. */
+async function phone(name, engine, device, reducedMotion) {
+  const problems = [];
+  const own = await engine.launch(engine === chromium ? { channel: process.env.PW_CHANNEL ?? "chrome" } : {});
+  const context = await own.newContext({ ...device, reducedMotion });
+  const page = await context.newPage();
+  page.on("pageerror", (e) => problems.push(`error: ${e.message}`));
+  await page.goto(base, { waitUntil: "load", timeout: 15000 });
+  await page.waitForSelector("[data-car]", { timeout: 5000 });
+  for (let i = 0; i <= 10; i++) {
+    const at = await page.evaluate(async (part) => {
+      scrollTo({ top: (document.documentElement.scrollHeight - innerHeight) * part, behavior: "instant" });
+      // Frames, not milliseconds: a busy computer draws late.
+      for (let n = 0; n < 4; n++) await new Promise((done) => requestAnimationFrame(done));
+      const box = document.querySelector("[data-car]").getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom, height: innerHeight, wide: document.documentElement.scrollWidth > innerWidth };
+    }, i / 10);
+    if (at.top < 40 || at.bottom > at.height) problems.push(`car off screen at ${i * 10}%`);
+    if (at.wide) problems.push("page is too wide");
+  }
+  await own.close();
+  failed ||= problems.length > 0;
+  console.log(`${problems.length ? "FAIL" : "ok  "} ${name}, motion ${reducedMotion}`, problems.join("\n     "));
+}
+
+/** Swipes through the page with a finger and watches the car on every drawn frame. */
+async function swipe(reducedMotion) {
+  const context = await browser.newContext({ ...devices["Pixel 7"], reducedMotion });
+  const page = await context.newPage();
+  await page.goto(base, { waitUntil: "load" });
+  await page.waitForSelector("[data-car]");
+  await page.evaluate(() => {
+    window.seen = { frames: 0, lost: 0 };
+    const look = () => {
+      const box = document.querySelector("[data-car]").getBoundingClientRect();
+      seen.frames++;
+      if (box.bottom < 40 || box.top > innerHeight) seen.lost++;
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const touch = await context.newCDPSession(page);
+  const send = (type, y) => touch.send("Input.dispatchTouchEvent", { type, touchPoints: y ? [{ x: 200, y }] : [] });
+  for (let i = 0; i < 4; i++) {
+    await send("touchStart", 650);
+    for (let y = 630; y >= 170; y -= 20) await send("touchMove", y);
+    await send("touchEnd");
+    await page.waitForTimeout(250);
+  }
+  const { lost, frames, scrolled } = await page.evaluate(() => ({ ...seen, scrolled: scrollY }));
+  await context.close();
+  const problem = scrolled < 500 ? "swiping does not scroll" : lost ? `car lost in ${lost} of ${frames} frames` : "";
+  failed ||= Boolean(problem);
+  console.log(`${problem ? "FAIL" : "ok  "} swipe, motion ${reducedMotion}`, problem);
+}
+
 await Promise.all([
   behaviour(),
   ...sizes.flatMap((size) => ["day", "night"].map((theme) => check(size, theme))),
   ...inBetween.map((size) => check(size, "day")),
 ]);
+// After the rest, so six more browsers don't start at the same time.
+for (const motion of ["no-preference", "reduce"]) {
+  await Promise.all([
+    phone("iPhone Safari engine", webkit, devices["iPhone 15"], motion),
+    phone("Android Chrome", chromium, devices["Pixel 7"], motion),
+    phone("Firefox, phone size", firefox, { viewport: { width: 390, height: 800 } }, motion),
+  ]);
+}
+await swipe("no-preference");
+await swipe("reduce");
 await browser.close();
 server.close();
 process.exitCode = failed ? 1 : 0;

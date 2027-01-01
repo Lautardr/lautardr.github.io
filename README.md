@@ -13,7 +13,8 @@ npm run preview   # serve ./out: http://localhost:4173
 npm run check     # after a build: layout, car and behaviour checks, screenshots in ./screenshots
 ```
 
-`npm run check` uses your installed Google Chrome.
+`npm run check` uses your installed Google Chrome, plus the Safari and Firefox engines: install those once with
+`npx playwright install webkit firefox`.
 
 ## Change things
 

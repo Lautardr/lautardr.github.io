@@ -10,8 +10,8 @@ type Layout = Circuit & { width: number; height: number; track: number };
 
 /**
  * Draws the circuit through the empty lanes of the page and lets the car follow it.
- * JavaScript only measures the page; scrolling itself is a CSS scroll-driven animation.
- * Browsers without one get a small scroll listener instead.
+ * With a mouse, JavaScript only measures the page and scrolling is a CSS scroll-driven animation.
+ * Touch screens, reduced motion and browsers without that feature use a small scroll listener.
  */
 export function Track({ labels }: Props) {
   const host = useRef<HTMLDivElement>(null);
@@ -37,21 +37,36 @@ export function Track({ labels }: Props) {
   }, []);
 
   useEffect(() => {
-    if (!layout || CSS.supports("animation-timeline: scroll()")) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!layout) return;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    // Phone browsers differ in how well they draw scroll-driven animations, so touch screens use the listener.
+    const scripted = matchMedia("(pointer: coarse)").matches || !CSS.supports("animation-timeline: scroll()");
     let frame = 0;
     const update = () => {
       frame = 0;
-      const range = document.documentElement.scrollHeight - window.innerHeight;
-      const done = progressAt(layout.progress, window.scrollY / range);
+      const useScript = scripted || calm.matches;
+      host.current!.toggleAttribute("data-scripted", useScript);
+      if (!useScript) return;
+      const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      let scroll = window.scrollY;
+      if (calm.matches && scroll < range - 1) {
+        // No continuous motion: the car hops just ahead of the reader, so it stays in view.
+        const hop = window.innerHeight * 0.15;
+        scroll = Math.min(range, Math.ceil(scroll / hop) * hop);
+      }
+      const done = progressAt(layout.progress, scroll / range);
       car.current!.style.offsetDistance = `${done * 100}%`;
       trail.current!.style.strokeDashoffset = `${1 - done}`;
     };
-    const onScroll = () => (frame ||= requestAnimationFrame(update));
+    const request = () => void (frame ||= requestAnimationFrame(update));
     update();
-    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", request);
+    calm.addEventListener("change", request);
     return () => {
-      removeEventListener("scroll", onScroll);
+      removeEventListener("scroll", request);
+      removeEventListener("resize", request);
+      calm.removeEventListener("change", request);
       cancelAnimationFrame(frame);
     };
   }, [layout]);
