@@ -13,7 +13,7 @@ await page.addStyleTag({
     #main { padding-inline: 4rem; margin-top: 3rem }
     h1 + p { font-size: 2.1rem !important; line-height: 1.35 !important; max-width: 34rem !important }
     [data-car] { animation: none !important; offset-distance: 5% !important; width: 130px !important }
-    path[pathLength="1"] { animation: none !important; stroke-dashoffset: 0.95 !important }
+    [data-road] { animation: none !important; stroke-dashoffset: 0.95 !important }
   `,
 });
 // Time for the track to be measured again and fade in.

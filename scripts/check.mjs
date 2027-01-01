@@ -69,7 +69,7 @@ async function followCar() {
     boxes.find((b) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) < radius);
 
   const host = document.querySelector("main").getBoundingClientRect();
-  const road = car.parentElement.querySelector("svg path[pathLength]");
+  const road = car.parentElement.querySelector("path[data-road]");
   const half = (parseFloat(getComputedStyle(car.parentElement).getPropertyValue("--track")) * 1.34) / 2;
   const total = road.getTotalLength();
   for (let i = 0; i <= 500; i++) {
@@ -84,7 +84,7 @@ async function followCar() {
   const land = document.querySelector("[data-scenery]");
   const objects = [...land.querySelectorAll("[data-object]:not([data-object=shadow])")];
   // Narrower screens show whatever fits between the text.
-  const wanted = ["treeA", "roofA", ...(innerWidth >= 1440 ? ["cab", "stand", "hull", "lamp"] : [])];
+  const wanted = ["treeA", "roofA", ...(innerWidth >= 1440 ? ["cab", "tyre", "stand", "hull", "lamp"] : [])];
   for (const name of wanted) {
     if (!objects.some((object) => object.dataset.object === name)) problems.add(`no ${name} in the landscape`);
   }
@@ -161,7 +161,7 @@ async function behaviour() {
   const distance = (page) =>
     page.evaluate(() => {
       const box = document.querySelector("[data-car]").getBoundingClientRect();
-      const road = document.querySelector("svg path[pathLength]");
+      const road = document.querySelector("path[data-road]");
       const origin = road.ownerSVGElement.getBoundingClientRect();
       const [x, y] = [(box.left + box.right) / 2 - origin.left, (box.top + box.bottom) / 2 - origin.top];
       const total = road.getTotalLength();
@@ -198,6 +198,29 @@ async function behaviour() {
 
   await page.keyboard.press("Tab");
   expect((await page.evaluate(() => document.activeElement.getAttribute("href"))) === "#main", "skip link is not first");
+  // The car turns its wheels, leaves rubber behind, and brakes when the scrolling stops.
+  const lively = await open();
+  const seen = await lively.evaluate(async () => {
+    const car = document.querySelector("[data-car]");
+    const steer = new Set();
+    let braked = false;
+    for (let i = 0; i < 60; i++) {
+      scrollBy({ top: 40, behavior: "instant" });
+      await new Promise((done) => requestAnimationFrame(done));
+      steer.add(Math.sign(parseFloat(car.style.getPropertyValue("--steer"))));
+    }
+    for (let i = 0; i < 25 && !braked; i++) {
+      await new Promise((done) => setTimeout(done, 20));
+      braked = car.hasAttribute("data-braking");
+    }
+    await new Promise((done) => setTimeout(done, 700));
+    const marks = [...document.querySelectorAll("[data-mark]")].map((mark) => Number(mark.style.strokeDashoffset));
+    return { left: steer.has(-1), right: steer.has(1), braked, released: !car.hasAttribute("data-braking"), drawn: marks.filter((m) => m === 0).length, waiting: marks.filter((m) => m === 1).length };
+  });
+  expect(seen.left && seen.right, "the front wheels do not turn both ways");
+  expect(seen.braked && seen.released, `brakes: on ${seen.braked}, off again ${seen.released}`);
+  expect(seen.drawn > 0 && seen.waiting > 0, `tyre marks: ${seen.drawn} drawn, ${seen.waiting} waiting`);
+
   const unnamed = await page.evaluate(() =>
     [...document.querySelectorAll("a, button")].filter((el) => !(el.ariaLabel || el.textContent.trim()) || (el.matches("a") && !el.getAttribute("href"))).length,
   );
@@ -240,6 +263,7 @@ async function behaviour() {
     return distance(calm);
   };
   expect((await after(20)) === (await after(80)), "car moves continuously with reduced motion");
+  expect(await calm.evaluate(() => !document.querySelector("[data-car]").matches("[data-braking], [data-flatout]")), "brakes or sparks with reduced motion");
   await toEnd(calm);
   expect((await distance(calm)) > 99.9, "car is left behind with reduced motion");
 

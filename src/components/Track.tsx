@@ -5,7 +5,7 @@ import { driveLap } from "@/lib/lap";
 import { buildCircuit, pointAt, progressAt, type Circuit, type Rect } from "@/lib/circuit";
 import { buildScenery, type Scenery as SceneryData } from "@/lib/scenery";
 import { Car } from "./Car";
-import { Floodlights, Scenery } from "./Scenery";
+import { Floodlights, Helicopter, Scenery } from "./Scenery";
 import styles from "./Track.module.css";
 
 type Props = { labels: { sector: string; start: string; finish: string } };
@@ -43,6 +43,7 @@ export function Track({ labels }: Props) {
   const screen = useRef<HTMLDivElement>(null);
   const car = useRef<HTMLDivElement>(null);
   const trail = useRef<SVGPathElement>(null);
+  const marks = useRef<SVGGElement>(null);
   const [layout, setLayout] = useState<Layout>();
 
   useEffect(() => {
@@ -92,11 +93,47 @@ export function Track({ labels }: Props) {
     // Phone browsers differ in how well they draw scroll-driven animations, so touch screens use the listener.
     const scripted = matchMedia("(pointer: coarse)").matches || !CSS.supports("animation-timeline: scroll()");
     let frame = 0;
+    const body = car.current!;
+    const length = layout.samples[layout.samples.length - 1].distance;
+
+    /* How hard the visitor is scrolling, in screens per second. */
+    let last = { scroll: window.scrollY, time: performance.now() };
+    let pace = 0;
+    let coasting = 0;
+    const pedals = () => {
+      const now = { scroll: window.scrollY, time: performance.now() };
+      const speed = (Math.abs(now.scroll - last.scroll) / layout.view / Math.max(8, now.time - last.time)) * 1000;
+      last = now;
+      pace = Math.max(speed, pace * 0.93);
+      body.toggleAttribute("data-flatout", speed > 2.5);
+      body.toggleAttribute("data-braking", pace > 0.8 && speed < pace * 0.45);
+      clearTimeout(coasting);
+      // No more scroll events: the car comes to a stop.
+      coasting = window.setTimeout(() => {
+        body.removeAttribute("data-flatout");
+        body.toggleAttribute("data-braking", pace > 0.8);
+        pace = 0;
+        coasting = window.setTimeout(() => body.removeAttribute("data-braking"), 350);
+      }, 90);
+    };
+    /** Front wheels point to where the road goes next, and rubber stays behind in the corners. */
+    const corner = (done: number) => {
+      const turn = pointAt(layout.samples, Math.min(1, done + (layout.track * 0.7) / length)).angle - pointAt(layout.samples, done).angle;
+      body.style.setProperty("--steer", `${Math.max(-26, Math.min(26, turn * 1.1)).toFixed(1)}deg`);
+      layout.marks.forEach(({ from, to }, i) => {
+        const left = 1 - Math.min(1, Math.max(0, (done - from) / (to - from)));
+        const group = marks.current!.children[i] as SVGGElement;
+        if (group.style.strokeDashoffset !== String(left)) group.style.strokeDashoffset = String(left);
+      });
+    };
+
     const update = () => {
       frame = 0;
       driveLap(window.scrollY / layout.range, layout.gates);
+      if (!calm.matches) pedals();
       const useScript = scripted || calm.matches;
       if (!useScript) {
+        corner(progressAt(layout.progress, window.scrollY / layout.range));
         host.current!.removeAttribute("data-scripted");
         car.current!.style.transform = "";
         trail.current!.style.strokeDashoffset = "";
@@ -111,6 +148,7 @@ export function Track({ labels }: Props) {
         scroll = Math.min(range, Math.ceil(scroll / hop) * hop);
       }
       const done = progressAt(layout.progress, scroll / range);
+      corner(done);
       const { x, y, angle } = pointAt(layout.samples, done);
       // Phones scroll the page before this runs. A following car is therefore fixed to the screen,
       // otherwise every frame would drag it along with the page and then put it back.
@@ -126,6 +164,7 @@ export function Track({ labels }: Props) {
       removeEventListener("scroll", request);
       calm.removeEventListener("change", request);
       cancelAnimationFrame(frame);
+      clearTimeout(coasting);
     };
   }, [layout]);
 
@@ -172,9 +211,19 @@ export function Track({ labels }: Props) {
             <Grid {...layout.start} track={layout.track} label={labels.start} />
             <Finish {...layout.finish} track={layout.track} label={labels.finish} />
           </svg>
+          {layout.scenery.helicopter && <Helicopter {...layout.scenery.helicopter} page={layout.page} />}
           <Floodlights scenery={layout.scenery} track={layout.track} page={layout.page} />
           <svg className={`${styles.ground} ${styles.line}`} width={layout.width} height={layout.height}>
-            <path ref={trail} className={styles.trail} d={layout.path} pathLength={1} />
+            <g ref={marks}>
+              {layout.marks.map((mark) => (
+                <g key={mark.from} className={styles.marks} data-mark="">
+                  {mark.paths.map((d) => (
+                    <path key={d} d={d} pathLength={1} />
+                  ))}
+                </g>
+              ))}
+            </g>
+            <path ref={trail} className={styles.trail} data-road="" d={layout.path} pathLength={1} />
           </svg>
           <div ref={car} className={styles.car} data-car="" style={{ "--route": `path("${layout.path}")` } as React.CSSProperties}>
             <Car />

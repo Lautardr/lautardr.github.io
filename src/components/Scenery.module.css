@@ -17,14 +17,15 @@
   opacity: 1;
 }
 
-.scenery {
+.scenery,
+.helicopter {
   --shadow-cast: rgb(18 50 50 / 0.16);
   --sea: #8cc9e0;
   --shallows: #c3e6ea;
   --gravel: #ead7a5;
 }
 
-:global([data-theme="night"]) .scenery {
+:global([data-theme="night"]) :is(.scenery, .helicopter) {
   --shadow-cast: rgb(0 0 0 / 0.28);
   --sea: #10304d;
   --shallows: #24506a;
@@ -54,6 +55,33 @@
   fill: var(--shadow-cast);
 }
 
+.paving, .paving2 { fill: #b9c3cb; }
+.line { fill: #f7fafc; }
+.red { fill: #e2452f; }
+.yellow { fill: #ffc52e; }
+.shade { fill: rgb(10 30 50 / 0.16); }
+.shine { fill: rgb(255 255 255 / 0.35); }
+.tyre, .rim { fill: #1b232c; }
+
+/* Just landed: the rotor slows down while the start lights come on. */
+.helicopter {
+  position: absolute;
+  overflow: visible;
+}
+
+.rotor {
+  animation: land 6s cubic-bezier(0.1, 0.5, 0.35, 1) both;
+}
+
+@keyframes land {
+  from {
+    transform: rotate(-2600deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
 .treeA { fill: #5fa36a; }
 .treeB { fill: #75b47a; }
 .treeC { fill: #4c8f5b; }
@@ -78,6 +106,13 @@
 .lamp { fill: #f4f8fa; }
 
 :global([data-theme="night"]) {
+  .paving, .paving2 { fill: #2c3b4e; }
+  .line { fill: #7f93aa; }
+  .red { fill: #a83c31; }
+  .yellow { fill: #d9a432; }
+  .shade { fill: rgb(0 0 0 / 0.28); }
+  .shine { fill: rgb(255 255 255 / 0.14); }
+  .tyre, .rim { fill: #0a1119; }
   .treeA { fill: #1d4c41; }
   .treeB { fill: #235647; }
   .treeC { fill: #183f38; }

@@ -21,8 +21,8 @@ type Input = {
 
 /** Paint order. Each name has a day and a night colour in Scenery.module.css. */
 const PAINTS = [
-  "shadow", "hull", "deck", "roofA", "roofAShade", "roofB", "roofBShade", "window", "white", "blue", "orange",
-  "cab", "stand", "step", "crowdA", "crowdB", "crowdC", "treeA", "treeB", "treeC", "leaf", "mast", "lamp",
+  "paving", "line", "paving2", "shadow", "hull", "deck", "roofA", "roofAShade", "roofB", "roofBShade", "window", "tyre", "white", "blue", "orange",
+  "red", "yellow", "shade", "shine", "cab", "rim", "stand", "step", "crowdA", "crowdB", "crowdC", "treeA", "treeB", "treeC", "leaf", "mast", "lamp",
 ] as const;
 export type Paint = (typeof PAINTS)[number];
 
@@ -33,6 +33,8 @@ export type Scenery = {
   objects: { paint: Paint; d: string }[];
   /** Centres of the floodlit patches of road. */
   pools: Point[];
+  /** Centre of the landing pad, if there was room for one. */
+  helicopter?: Point & { size: number };
 };
 
 const n = (value: number) => Math.round(value * 10) / 10;
@@ -52,6 +54,7 @@ export function buildScenery({ width, height, track, road, bounds, text }: Input
   const verge = track * 1.3;
   const paths = new Map<Paint, string[]>();
   const taken: (Point & { r: number })[] = [];
+  const blocked: Box[] = [];
   const draw = (paint: Paint, d: string) => void (paths.get(paint)?.push(d) ?? paths.set(paint, [d]));
   const ends = [...bounds.slice(1), height];
 
@@ -75,7 +78,18 @@ export function buildScenery({ width, height, track, road, bounds, text }: Input
   const offText = (x: number, y: number, r: number) =>
     !text.some((box) => x + r > box.left - 12 && x - r < box.right + 12 && y + r > box.top - 8 && y - r < box.bottom + 8);
   const free = (x: number, y: number, r: number, gap = 0) =>
-    offText(x, y, r) && offRoad(x, y, verge + r) && !taken.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + r + gap);
+    offText(x, y, r) && offRoad(x, y, verge + r) && !taken.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + r + gap) && !near(blocked, x, y, r + 4);
+  const near = (boxes: Box[], x: number, y: number, r: number) =>
+    boxes.some((b) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) < r);
+  const freeBox = (box: Box) => {
+    const meets = (other: Box, gap: number) =>
+      box.right + gap > other.left && box.left - gap < other.right && box.bottom + gap > other.top && box.top - gap < other.bottom;
+    if (text.some((b) => meets(b, 14)) || blocked.some((b) => meets(b, 12)) || taken.some((t) => near([box], t.x, t.y, t.r))) return false;
+    for (let i = Math.max(0, roadAt(box.top - verge) - 1); i < road.length && road[i].y <= box.bottom + verge; i++) {
+      if (near([box], road[i].x, road[i].y, verge)) return false;
+    }
+    return true;
+  };
 
   /** Turns points around an object's own centre into a closed path. */
   const shape = (x: number, y: number, angle: number, points: number[][]) => {
@@ -142,25 +156,128 @@ export function buildScenery({ width, height, track, road, bounds, text }: Input
     }
   };
 
-  /* 1. Paddock: a stand by the grid, rows of team trucks, a few trees. */
+  /* 1. Paddock: a stand by the grid, team compounds, a pit stop, a helicopter, food tents and people. */
   stands(0, 1, 170 * size);
-  let parks = 0;
-  scatter(0, 2600, (x, y) => {
-    const count = width < 1200 ? 3 : 5;
-    const step = 27 * size;
-    const reach = 42 * size;
-    const spots = Array.from({ length: count }, (_, i) => ({ x: x + (i - (count - 1) / 2) * step, y, r: reach }));
-    if (parks >= 3 || spots.some((s) => s.x < 30 || s.x > width - 30 || !free(s.x, s.y, s.r))) return;
-    parks++;
-    for (const spot of spots) {
-      const k = size;
-      draw("shadow", slab(spot.x + 6 * k, spot.y + 8 * k, 0, -9 * k, -34 * k, 9 * k, 34 * k));
-      draw(pick(["white", "blue", "orange"] as const), slab(spot.x, spot.y, 0, -9 * k, -20 * k, 9 * k, 34 * k));
-      draw("cab", slab(spot.x, spot.y, 0, -8 * k, -34 * k, 8 * k, -22 * k));
+  const k = size;
+  let helicopter: Scenery["helicopter"];
+
+  /** Finds free places for a rectangular yard and keeps others out of it. */
+  const yards = (most: number, w: number, h: number, build: (x: number, y: number) => void) => {
+    const [halfW, halfH] = [(w / 2) * k, (h / 2) * k];
+    for (let i = 0, built = 0; i < 700 && built < most; i++) {
+      const [x, y] = [between(halfW + 8, width - halfW - 8), between(halfH + 8, ends[0] - halfH - 24)];
+      const box = { left: x - halfW, right: x + halfW, top: y - halfH, bottom: y + halfH };
+      if (!freeBox(box)) continue;
+      blocked.push(box);
+      build(x, y);
+      built++;
     }
-    taken.push(...spots);
+  };
+  const person = (x: number, y: number, paint: Paint = pick(["crowdA", "crowdB", "crowdC", "yellow"] as const)) => {
+    draw("shadow", circle(x + 2 * k, y + 2.5 * k, 3 * k));
+    draw(paint, circle(x, y, 3 * k));
+  };
+  const people = (x: number, y: number, w: number, h: number, count: number) => {
+    for (let i = 0; i < count; i++) person(x + between(-w / 2, w / 2) * k, y + between(-h / 2, h / 2) * k);
+  };
+  const tyres = (x: number, y: number, rim: Paint) => {
+    draw("tyre", circle(x, y, 5.5 * k));
+    draw(rim, circle(x, y, 3.6 * k));
+    draw("rim", circle(x, y, 2.2 * k));
+  };
+  /** Slab in the yard's own units, measured from its centre. */
+  const part = (paint: Paint, x: number, y: number, x0: number, y0: number, x1: number, y1: number) =>
+    draw(paint, slab(x, y, 0, x0 * k, y0 * k, x1 * k, y1 * k));
+
+  // A team's compound: trucks, a striped awning, tyres and guests.
+  const trucks = width < 1200 ? 3 : 4;
+  const wide = trucks * 28 + 46;
+  const teams: [Paint, Paint][] = [["red", "yellow"], ["orange", "white"], ["blue", "white"]];
+  yards(width < 1200 ? 1 : 2, wide, 128, (x, y) => {
+    const team = teams.pop()!;
+    part("paving", x, y, -wide / 2, -64, wide / 2, 64);
+    for (let i = 0; i < trucks; i++) {
+      const left = -wide / 2 + 10 + i * 28;
+      part("shadow", x, y, left + 5, -50, left + 23, 20);
+      part(team[i % 2], x, y, left, -42, left + 18, 12);
+      part("shade", x, y, left + 9, -42, left + 18, 12);
+      part("cab", x, y, left + 1, -56, left + 17, -44);
+      if (i) part("line", x, y, left - 6, -56, left - 4.5, 12);
+    }
+    const stripes = trucks * 3;
+    const stripe = (trucks * 28 - 10) / stripes;
+    part("shadow", x, y, -wide / 2 + 15, 22, -wide / 2 + 15 + stripes * stripe, 46);
+    for (let i = 0; i < stripes; i++) {
+      part(i % 2 ? "white" : team[0], x, y, -wide / 2 + 10 + i * stripe, 16, -wide / 2 + 10 + (i + 1) * stripe, 39);
+    }
+    for (let i = 0; i < 6; i++) {
+      tyres(x + (wide / 2 - 20 + (i % 2) * 12) * k, y + (-48 + Math.floor(i / 2) * 13) * k, (["red", "yellow", "white"] as const)[Math.floor(i / 2)]);
+    }
+    people(x, y + 52 * k, wide - 24, 12, trucks + 3);
+    people(x + (wide / 2 - 14) * k, y + 18 * k, 14, 40, 3);
   });
-  scatter(0, 42000, (x, y) => grove(x, y, 3, 44));
+
+  // A pit stop practice, with the crew around the car.
+  yards(1, 128, 84, (x, y) => {
+    part("paving", x, y, -64, -42, 64, 42);
+    for (const side of [-1, 1]) part("line", x, y, -50, side * 27 - 1, 50, side * 27 + 1);
+    part("line", x, y, 48, -28, 50, 28);
+    for (const [a, b, l] of [[-21, -13, 14], [-21, 13, 14], [17, -13, 12], [17, 13, 12]]) {
+      part("tyre", x, y, a - l / 2, b - 3.5, a + l / 2, b + 3.5);
+      // Two mechanics at each wheel, one of them with the next tyre.
+      person(x + (a - 4) * k, y + b * 1.65 * k, "blue");
+      person(x + (a + 5) * k, y + b * 1.65 * k, "blue");
+      tyres(x + (a + 1) * k, y + b * 2.6 * k, "red");
+    }
+    draw("yellow", shape(x, y, 0, [[-32, -4], [-20, -8], [-2, -8], [6, -4], [32, -1.5], [32, 1.5], [6, 4], [-2, 8], [-20, 8], [-32, 4]].map(([a, b]) => [a * k, b * k])));
+    part("cab", x, y, -37, -11, -31, 11);
+    part("cab", x, y, 29, -13, 34, 13);
+    draw("white", circle(x - 4 * k, y, 3.2 * k));
+    person(x + 42 * k, y, "red");
+    person(x - 44 * k, y, "blue");
+  });
+
+  // The helicopter itself is drawn by the component, because its rotor turns.
+  yards(1, 104, 104, (x, y) => {
+    draw("paving", circle(x, y, 50 * k));
+    for (const [r, paint] of [[43, "line"], [40, "paving2"]] as const) draw(paint, circle(x, y, r * k));
+    helicopter = { x: n(x), y: n(y), size: n(k) };
+  });
+
+  // Food and merchandise tents.
+  const tents = phone ? 2 : 3;
+  yards(phone ? 1 : 2, tents * 38 + 6, 66, (x, y) => {
+    for (let i = 0; i < tents; i++) {
+      const cx = x + (i - (tents - 1) / 2) * 38 * k;
+      const cy = y - 14 * k;
+      part("shadow", cx, cy, -11, -10, 21, 23);
+      part((["red", "yellow", "blue", "orange"] as const)[Math.floor(random() * 4)], cx, cy, -16, -16, 16, 16);
+      // Four sides of a pointed roof: one lit, one in shade, white piping between them.
+      draw("shade", shape(cx, cy, 0, [[0, 0], [16 * k, 16 * k], [-16 * k, 16 * k]]));
+      draw("shine", shape(cx, cy, 0, [[0, 0], [-16 * k, -16 * k], [16 * k, -16 * k]]));
+      draw("crowdC", circle(cx, cy, 2.5 * k));
+    }
+    people(x, y + 20 * k, tents * 34, 18, tents * 4);
+  });
+
+  // Strings of flags.
+  yards(phone ? 1 : 3, 124, 16, (x, y) => {
+    part("line", x, y, -60, -5, 60, -3.5);
+    for (let i = 0; i < 10; i++) {
+      const a = -58 + i * 12;
+      draw((["red", "yellow", "blue", "orange"] as const)[i % 4], shape(x, y, 0, [[a, -4], [a + 9, -4], [a + 4.5, 7]].map(([p, q]) => [p * k, q * k])));
+    }
+  });
+
+  // Visitors walking around in small groups.
+  let groups = 0;
+  scatter(0, 9000, (x, y) => {
+    if (groups >= (phone ? 3 : 12) || !free(x, y, 13 * k, 4)) return;
+    groups++;
+    taken.push({ x, y, r: 13 * k });
+    people(x, y, 20, 20, 3);
+  });
+  scatter(0, 30000, (x, y) => grove(x, y, 3, 44));
 
   /* 2. Woods. */
   scatter(1, 9000, (x, y) => grove(x, y, 5, 52));
@@ -265,7 +382,7 @@ export function buildScenery({ width, height, track, road, bounds, text }: Input
       const away = ((road[i].angle + 90 * s) * Math.PI) / 180;
       const reach = verge + 6 * size;
       const [x, y] = [road[i].x + Math.cos(away) * reach, road[i].y + Math.sin(away) * reach];
-      if (x < 8 || x > width - 8 || !offText(x, y, 8) || !offRoad(x, y, verge) || taken.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + 4)) continue;
+      if (x < 8 || x > width - 8 || !offText(x, y, 8) || !offRoad(x, y, verge) || near(blocked, x, y, 6) || taken.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + 4)) continue;
       const back = away + Math.PI;
       draw("shadow", circle(x + 3, y + 4, 5 * size));
       draw("mast", slab(x, y, back, -4 * size, -4 * size, 4 * size, 4 * size));
@@ -287,5 +404,6 @@ export function buildScenery({ width, height, track, road, bounds, text }: Input
     sea,
     objects: PAINTS.flatMap((paint) => (paths.has(paint) ? { paint, d: paths.get(paint)!.join("") } : [])),
     pools,
+    helicopter,
   };
 }

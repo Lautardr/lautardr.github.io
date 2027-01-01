@@ -10,12 +10,26 @@ export function Car() {
     <svg className={styles.carDrawing} viewBox="0 0 120 52" aria-hidden="true">
       {/* Suspension */}
       <path d="M34 8 46 20M34 44 46 32M88 9l-6 12M88 43l-6-12" stroke={BLACK} strokeWidth="3" />
+      {/* Sparks from the floor at full speed */}
+      <path className={styles.sparks} d="M-2 20-16 15M-3 26-24 27M-2 32-15 38M-8 23-30 19M-7 29-27 35" />
+      {/* Brake discs, glowing under braking */}
+      <g className={styles.brakes}>
+        {[[32.5, 15.5], [32.5, 36.5], [88.5, 14.5], [88.5, 37.5]].map(([x, y]) => (
+          <g key={`${x} ${y}`}>
+            <circle cx={x} cy={y} r="9" fill="#ff5a1f" opacity="0.35" />
+            <circle cx={x} cy={y} r="4.500" fill="#ffb02e" />
+          </g>
+        ))}
+        <circle cx="1" cy="26" r="9" fill="#ff2a1a" opacity="0.4" />
+      </g>
+      {/* Rear light */}
+      <rect className={styles.rearLight} x="-1" y="22.500" width="4.500" height="7" rx="1.500" />
       {/* Tyres */}
       <g fill={BLACK} stroke={EDGE} strokeWidth="1.5">
         <rect x="20" y="2" width="25" height="12" rx="4" />
         <rect x="20" y="38" width="25" height="12" rx="4" />
-        <rect x="78" y="3" width="21" height="10" rx="4" />
-        <rect x="78" y="39" width="21" height="10" rx="4" />
+        <rect className={styles.steered} x="78" y="3" width="21" height="10" rx="4" />
+        <rect className={styles.steered} x="78" y="39" width="21" height="10" rx="4" />
       </g>
       {/* Rear wing: black end plates */}
       <rect x="3" y="10" width="11" height="32" rx="3" fill={ORANGE} />

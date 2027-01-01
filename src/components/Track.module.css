@@ -140,6 +140,62 @@
   position: relative;
   width: 100%;
   height: auto;
+  overflow: visible;
+}
+
+.steered {
+  transform: rotate(var(--steer, 0deg));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brakes {
+  opacity: 0;
+  transition: opacity 0.7s;
+}
+
+.rearLight {
+  fill: #7c1d16;
+  transition: fill 0.5s;
+}
+
+.car[data-braking] .brakes {
+  opacity: 1;
+  transition-duration: 0.12s;
+}
+
+.car[data-braking] .rearLight {
+  fill: #ff3b28;
+  transition-duration: 0.05s;
+}
+
+.sparks {
+  fill: none;
+  stroke: #ffb02e;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 9;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.car[data-flatout] .sparks {
+  opacity: 1;
+  animation: sparks 0.35s linear infinite;
+}
+
+@keyframes sparks {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+/* Rubber left in the tight corners. */
+.marks {
+  stroke: rgb(12 16 22 / 0.5);
+  stroke-width: calc(var(--track) * 0.085);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
 }
 
 @supports (animation-timeline: scroll()) {

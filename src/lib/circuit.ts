@@ -10,6 +10,8 @@ export type Circuit = {
   path: string;
   /** Kerbs along both edges of the tight corners. */
   kerbs: string[];
+  /** Tyre marks through the same corners: two lines each, and the share of the path where they begin and end. */
+  marks: { paths: string[]; from: number; to: number }[];
   /** Where each sector begins, and the side with room for its label. */
   sectors: (Point & { labelSide: 1 | -1 })[];
   start: Point;
@@ -93,7 +95,7 @@ export function buildCircuit(lanes: Rect[], trackWidth: number, scrollRange: num
       segments
         .map(([, b, c, d]) => `C${[b.x, b.y, c.x, c.y, d.x, d.y].map(round).join(" ")}`)
         .join(""),
-    kerbs: findKerbs(samples, trackWidth),
+    ...findCorners(samples, trackWidth),
     sectors: sectorStarts.map((segment, i) => {
       const { x, y } = at(segment);
       return { x, y, labelSide: x > lanes[i].x + lanes[i].width / 2 ? -1 : 1 };
@@ -124,20 +126,31 @@ function sample(segments: Segment[]): Sample[] {
 }
 
 /** Runs of samples that turn faster than the limit become kerbed corners. */
-function findKerbs(samples: Sample[], trackWidth: number): string[] {
+function findCorners(samples: Sample[], trackWidth: number): Pick<Circuit, "kerbs" | "marks"> {
   const kerbs: string[] = [];
+  const marks: Circuit["marks"] = [];
+  const total = samples[samples.length - 1].distance;
+  /** A line beside the centre of the road. */
+  const beside = (points: Sample[], side: number) =>
+    "M" +
+    points
+      .map((p) => {
+        const normal = ((p.angle + 90) * Math.PI) / 180;
+        return `${round(p.x + Math.cos(normal) * side)} ${round(p.y + Math.sin(normal) * side)}`;
+      })
+      .join("L");
   const offset = trackWidth * 0.61;
   let run: Sample[] = [];
   const close = () => {
     const length = run.length > 1 ? run[run.length - 1].distance - run[0].distance : 0;
     if (length > trackWidth * 0.8) {
-      for (const side of [offset, -offset]) {
-        const edge = run.map((p) => {
-          const normal = ((p.angle + 90) * Math.PI) / 180;
-          return `${round(p.x + Math.cos(normal) * side)} ${round(p.y + Math.sin(normal) * side)}`;
-        });
-        kerbs.push("M" + edge.join("L"));
-      }
+      kerbs.push(beside(run, offset), beside(run, -offset));
+      // As wide apart as the car's wheels.
+      marks.push({
+        paths: [beside(run, trackWidth * 0.23), beside(run, trackWidth * -0.23)],
+        from: run[0].distance / total,
+        to: run[run.length - 1].distance / total,
+      });
     }
     run = [];
   };
@@ -148,7 +161,7 @@ function findKerbs(samples: Sample[], trackWidth: number): string[] {
     else close();
   }
   close();
-  return kerbs;
+  return { kerbs, marks };
 }
 
 /**
