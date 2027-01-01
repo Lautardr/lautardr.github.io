@@ -3,14 +3,17 @@ export function miniCircuit(seed: string, width = 320, height = 180): string {
   let state = 2166136261;
   for (const char of seed) state = Math.imul(state ^ char.charCodeAt(0), 16777619);
   const random = () => {
-    state = Math.imul(state ^ (state >>> 15), 2246822507) + 0x6d2b79f5;
-    return ((state ^ (state >>> 13)) >>> 0) / 4294967296;
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
   };
 
-  const count = 9;
+  const count = 7 + Math.floor(random() * 4);
+  const turn = random() * Math.PI * 2;
   const points = Array.from({ length: count }, (_, i) => {
-    const angle = ((i + (random() - 0.5) * 0.5) / count) * Math.PI * 2;
-    const radius = i % 2 ? 0.42 + random() * 0.3 : 0.78 + random() * 0.22;
+    const angle = ((i + (random() - 0.5) * 0.5) / count) * Math.PI * 2 + turn;
+    const radius = random() < 0.4 ? 0.38 + random() * 0.2 : 0.8 + random() * 0.2;
     return [
       width / 2 + Math.cos(angle) * radius * (width / 2 - 34),
       height / 2 + Math.sin(angle) * radius * (height / 2 - 24),

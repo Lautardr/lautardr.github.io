@@ -17,11 +17,13 @@ const API = process.env.GITHUB_API_URL ?? "https://api.github.com";
  * Any failure returns an empty list so the build still succeeds.
  */
 export async function getRepos(): Promise<Repo[]> {
+  // Next.js keeps fetch results between builds. A changing URL makes sure every build asks GitHub again.
+  const build = Date.now();
   try {
     const repos: Repo[] = [];
     for (let page = 1; page <= 10; page++) {
       const res = await fetch(
-        `${API}/users/${site.githubUser}/repos?per_page=100&sort=pushed&page=${page}`,
+        `${API}/users/${site.githubUser}/repos?per_page=100&sort=pushed&page=${page}&build=${build}`,
         {
           headers: {
             Accept: "application/vnd.github+json",

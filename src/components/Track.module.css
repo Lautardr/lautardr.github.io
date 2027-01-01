@@ -1,0 +1,202 @@
+.host {
+  --track: 22px;
+  --car: 38px;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.host[data-ready] {
+  opacity: 1;
+}
+
+.ground {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.ground path {
+  fill: none;
+}
+
+.asphalt,
+.edge {
+  stroke-linejoin: round;
+}
+
+.asphalt {
+  stroke: var(--asphalt);
+  stroke-width: var(--track);
+  transition: stroke 0.35s;
+}
+
+.edge {
+  stroke: var(--asphalt-edge);
+  stroke-width: calc(var(--track) * 1.1);
+  transition: stroke 0.35s;
+}
+
+.kerb {
+  stroke: #ffffff;
+  stroke-width: calc(var(--track) * 0.13);
+}
+
+.kerbStripes {
+  stroke: #d93a26;
+  stroke-width: calc(var(--track) * 0.13);
+  stroke-dasharray: calc(var(--track) * 0.22);
+}
+
+/* Telemetry line left behind by the car. */
+.trail {
+  stroke: #ffc52e;
+  stroke-width: calc(var(--track) * 0.07);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.sectorLine {
+  stroke: #ffffff;
+  stroke-width: 4;
+}
+
+.board text,
+.hint {
+  display: none;
+  fill: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.lights {
+  display: none;
+}
+
+.lights rect {
+  fill: #12263a;
+  stroke: var(--ink-soft);
+  stroke-width: 1.5;
+}
+
+.lights circle {
+  fill: #40566b;
+  animation: light 3.2s both;
+}
+
+@keyframes light {
+  0% {
+    fill: #40566b;
+  }
+  1%,
+  70% {
+    fill: #ff4a33;
+  }
+  100% {
+    fill: #40566b;
+  }
+}
+
+.car {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--car);
+  offset-distance: 0%;
+  offset-rotate: auto;
+}
+
+.carDrawing {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+/* Pool of floodlight that follows the car in the night race. */
+.car::before {
+  content: "";
+  position: absolute;
+  inset: -110% -40%;
+  background: radial-gradient(closest-side, var(--flood), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .car,
+    .trail {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: var(--drive, linear);
+      animation-timeline: scroll(root);
+    }
+
+    .car {
+      animation-name: drive;
+    }
+
+    .trail {
+      animation-name: draw;
+    }
+  }
+}
+
+@keyframes drive {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (max-width: 39.99rem) {
+  .trail,
+  .kerb,
+  .kerbStripes {
+    display: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .host {
+    --track: 44px;
+    --car: 64px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .host {
+    --track: 68px;
+    --car: 100px;
+  }
+
+  .board text,
+  .hint,
+  .lights {
+    display: block;
+  }
+
+  .board text {
+    transition: fill 0.3s;
+  }
+
+  :global([data-current="2"]) [data-board="2"] text,
+  :global([data-current="3"]) [data-board="3"] text,
+  :global([data-current="4"]) [data-board="4"] text,
+  :global([data-current="5"]) [data-board="5"] text {
+    fill: var(--ink);
+    font-weight: 700;
+  }
+}

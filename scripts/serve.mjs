@@ -36,7 +36,7 @@ export function serve(port) {
   });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.argv[2] ?? 4173);
   await serve(port);
   console.log(`http://localhost:${port}`);

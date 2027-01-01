@@ -5,7 +5,7 @@ import { locale, t } from "@/content";
 import "./globals.css";
 
 const anybody = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anybody" });
-const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-atkinson" });
+const atkinson = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-atkinson", adjustFontFallback: false });
 
 export const metadata: Metadata = {
   ...(site.url && { metadataBase: new URL(site.url), alternates: { canonical: "/" } }),

@@ -1,0 +1,153 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { buildCircuit, progressAt, type Circuit } from "@/lib/circuit";
+import { Car } from "./Car";
+import styles from "./Track.module.css";
+
+type Props = { labels: { sector: string; start: string; finish: string } };
+type Layout = Circuit & { width: number; height: number; track: number };
+
+/**
+ * Draws the circuit through the empty lanes of the page and lets the car follow it.
+ * JavaScript only measures the page; scrolling itself is a CSS scroll-driven animation.
+ * Browsers without one get a small scroll listener instead.
+ */
+export function Track({ labels }: Props) {
+  const host = useRef<HTMLDivElement>(null);
+  const car = useRef<HTMLDivElement>(null);
+  const trail = useRef<SVGPathElement>(null);
+  const [layout, setLayout] = useState<Layout>();
+
+  useEffect(() => {
+    const element = host.current!;
+    const measure = () => {
+      const origin = element.getBoundingClientRect();
+      const lanes = [...document.querySelectorAll("[data-lane]")].map((lane) => {
+        const box = lane.getBoundingClientRect();
+        return { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height };
+      });
+      const track = parseFloat(getComputedStyle(element).getPropertyValue("--track"));
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      setLayout({ ...buildCircuit(lanes, track, range), width: origin.width, height: origin.height, track });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!layout || CSS.supports("animation-timeline: scroll()")) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const done = progressAt(layout.progress, window.scrollY / range);
+      car.current!.style.offsetDistance = `${done * 100}%`;
+      trail.current!.style.strokeDashoffset = `${1 - done}`;
+    };
+    const onScroll = () => (frame ||= requestAnimationFrame(update));
+    update();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [layout]);
+
+  const drive = layout && `linear(${layout.progress.map((p) => p.toFixed(4)).join(",")})`;
+
+  // The painted road runs a little past both ends, so the car is never half off it.
+  const road =
+    layout &&
+    `M${layout.start.x} ${layout.start.y - layout.track * 0.85}L${layout.path.slice(1)}V${layout.finish.y + layout.track * 0.85}`;
+
+  return (
+    <div
+      ref={host}
+      className={styles.host}
+      data-ready={layout ? "" : undefined}
+      style={{ "--drive": drive } as React.CSSProperties}
+      aria-hidden="true"
+    >
+      {layout && (
+        <>
+          <svg className={styles.ground} width={layout.width} height={layout.height}>
+            {layout.kerbs.map((kerb, i) => (
+              <g key={i}>
+                <path className={styles.kerb} d={kerb} />
+                <path className={styles.kerbStripes} d={kerb} />
+              </g>
+            ))}
+            <path className={styles.edge} d={road} />
+            <path className={styles.asphalt} d={road} />
+            {layout.sectors.slice(1).map((sector, i) => (
+              <g key={i} data-board={i + 2} className={styles.board} transform={`translate(${sector.x} ${sector.y})`}>
+                <path className={styles.sectorLine} d={`M${-layout.track / 2} 0H${layout.track / 2}`} />
+                <text
+                  x={layout.track * 1.1 * sector.labelSide}
+                  dy="0.35em"
+                  textAnchor={sector.labelSide === 1 ? "start" : "end"}
+                >
+                  {`${labels.sector} ${i + 2}`}
+                </text>
+              </g>
+            ))}
+            <Grid {...layout.start} track={layout.track} label={labels.start} />
+            <Finish {...layout.finish} track={layout.track} label={labels.finish} />
+          </svg>
+          <svg className={styles.ground} width={layout.width} height={layout.height}>
+            <path ref={trail} className={styles.trail} d={layout.path} pathLength={1} />
+          </svg>
+          <div ref={car} className={styles.car} data-car="" style={{ offsetPath: `path("${layout.path}")` }}>
+            <Car />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+type MarkProps = { x: number; y: number; track: number; label: string };
+
+/** Start line with five lights that come on one by one, then go out together. */
+function Grid({ x, y, track, label }: MarkProps) {
+  const gap = track * 0.3;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <path className={styles.sectorLine} d={`M${-track / 2} ${track * 0.9}H${track / 2}`} />
+      <g className={styles.lights} transform={`translate(0 ${-track * 1.15})`}>
+        <rect x={-gap * 2.75} y={-gap * 0.7} width={gap * 5.5} height={gap * 1.4} rx={gap * 0.35} />
+        {[-2, -1, 0, 1, 2].map((i) => (
+          <circle key={i} cx={i * gap} r={gap * 0.34} style={{ animationDelay: `${0.5 + (i + 2) * 0.35}s` }} />
+        ))}
+      </g>
+      <text className={styles.hint} x={-track * 0.85} dy="0.35em" textAnchor="end">
+        {label}
+      </text>
+    </g>
+  );
+}
+
+/** Chequered line across the end of the track. */
+function Finish({ x, y, track, label }: MarkProps) {
+  const size = track / 8;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      {Array.from({ length: 24 }, (_, i) => (
+        <rect
+          key={i}
+          x={(i % 8) * size - track / 2}
+          y={Math.floor(i / 8) * size}
+          width={size}
+          height={size}
+          fill={(i + Math.floor(i / 8)) % 2 ? "#12263a" : "#ffffff"}
+        />
+      ))}
+      <text className={styles.hint} x={-track * 0.85} dy="0.7em" textAnchor="end">
+        {label}
+      </text>
+    </g>
+  );
+}
