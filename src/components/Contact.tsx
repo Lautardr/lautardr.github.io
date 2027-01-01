@@ -1,6 +1,7 @@
 import { site } from "@/config/site";
 import { t } from "@/content";
 import { MailIcon, ProfileIcon, RepoIcon } from "./Icons";
+import { Lap } from "./Lap";
 import { Section } from "./Section";
 import { Text } from "./Todo";
 import styles from "./Contact.module.css";
@@ -34,6 +35,7 @@ export function Contact() {
             </li>
           ))}
         </ul>
+        <Lap text={t.lap} />
       </div>
     </Section>
   );

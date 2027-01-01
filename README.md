@@ -10,6 +10,7 @@ npm install
 npm run dev       # work on it: http://localhost:3000
 npm run build     # export the site to ./out
 npm run preview   # serve ./out: http://localhost:4173
+npm run preview-image   # after a build: redraw the picture shown when the link is shared
 npm run check     # after a build: layout, car and behaviour checks, screenshots in ./screenshots
 ```
 

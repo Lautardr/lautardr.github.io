@@ -29,7 +29,7 @@ function Card({ card }: { card: ProjectCard }) {
   const image = card.image && publicFile(card.image.file);
   const circuit = miniCircuit(card.title);
   return (
-    <li className={`${styles.card} ${card.featured ? styles.featured : ""} ${card.comingSoon ? "" : styles.live}`}>
+    <li id={`project-${card.id}`} className={`${styles.card} ${card.featured ? styles.featured : ""} ${card.comingSoon ? "" : styles.live}`}>
       <div className={styles.panel}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element -- static export, no image server

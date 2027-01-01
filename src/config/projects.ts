@@ -25,13 +25,15 @@ export type ProjectEntry = {
 /** Cards appear in this order. Public repos not listed here follow, newest first. */
 export const projects: ProjectEntry[] = [
   {
-    id: "f1-race-prediction",
-    // repo: "name-of-the-repo",
-    tech: ["Python", "Machine learning"],
+    id: "recube-block-creator",
+    // Shown with permission, without a link to the code.
+    privateCode: true,
+    tech: ["Laravel", "Three.js"],
     text: {
       en: {
-        title: "F1 race prediction",
-        description: "A machine learning model in Python, built on real race data. The goal is to beat the starting grid at predicting results.",
+        title: "Recube block creator",
+        description:
+          "A tool from my internship at Recube that lets game designers create Minecraft Bedrock content.",
       },
     },
   },
@@ -70,15 +72,13 @@ export const projects: ProjectEntry[] = [
     },
   },
   {
-    id: "recube-block-creator",
-    // Shown with permission, without a link to the code.
-    privateCode: true,
-    tech: ["Laravel", "Three.js"],
+    id: "f1-race-prediction",
+    // repo: "name-of-the-repo",
+    tech: ["Python", "Machine learning"],
     text: {
       en: {
-        title: "Recube block creator",
-        description:
-          "A tool from my internship at Recube that lets game designers create Minecraft Bedrock content.",
+        title: "F1 race prediction",
+        description: "A machine learning model in Python, built on real race data. The goal is to beat the starting grid at predicting results.",
       },
     },
   },

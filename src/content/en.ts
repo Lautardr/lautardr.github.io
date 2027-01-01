@@ -1,3 +1,5 @@
+type SkillGroup = { title: string; items: { names: string[]; note?: string; project?: string }[] };
+
 /**
  * Every sentence on the site. Project texts live in src/config/projects.ts.
  * Any value starting with "TODO:" is displayed as a marked gap.
@@ -44,9 +46,19 @@ export const en = {
     timelineTitle: "Timeline",
     timeline: [
       {
-        when: "2021 to 2024",
-        title: "Mechanical engineering, UCL",
-        detail: "Certificate of Higher Education",
+        when: "2024 to 2027",
+        title: "Bachelor Data & AI, ECE Paris",
+        detail: "Now in my third year",
+      },
+      {
+        when: "April to June 2026",
+        title: "Software development internship, Recube",
+        detail: "Designed and built a web application in JavaScript and PHP for the design team",
+      },
+      {
+        when: "Spring 2026",
+        title: "Exchange semester, OMNES Education London School",
+        detail: "Dean's List",
       },
       {
         when: "2024 and 2025",
@@ -55,35 +67,38 @@ export const en = {
           "Supported client projects with database management, gas market research and presentations, and ran the company's IT support.",
       },
       {
-        when: "2024 to 2027",
-        title: "Bachelor Data & AI, ECE Paris",
-        detail: "Now in my third year",
-      },
-      {
-        when: "Spring 2026",
-        title: "Exchange semester, OMNES Education London School",
-        detail: "Dean's List",
-      },
-      {
-        when: "April to June 2026",
-        title: "Software development internship, Recube",
-        detail: "Designed and built a web application in JavaScript and PHP for the design team",
+        when: "2021 to 2024",
+        title: "Mechanical engineering, UCL",
+        detail: "Certificate of Higher Education",
       },
     ],
   },
   skills: {
     title: "Skills",
-    items: [
-      { name: "Python", note: "My main language for data and machine learning, with pandas and scikit-learn." },
-      { name: "SQL", note: "Behind the SQLite database of my budget tracker." },
-      { name: "Flask", note: "The web framework behind my budget tracker." },
-      { name: "Laravel", note: "The PHP framework I used during my internship at Recube." },
-      { name: "PHP", note: "Used for the web application I built at Recube." },
-      { name: "JavaScript", note: "Used for the same web application at Recube." },
-      { name: "React", note: "TODO: where you have used it" },
-      { name: "HTML", note: "For the pages of my budget tracker." },
-      { name: "Java", note: "TODO: where you have used it" },
-    ],
+    /** Followed by a link to the project. */
+    usedIn: "Used in",
+    /** `project` is an id from src/config/projects.ts: the skill then links to that card. */
+    groups: [
+      {
+        title: "Data",
+        items: [
+          {
+            names: ["Python"],
+            note: "My main language for data and machine learning, with pandas and scikit-learn.",
+            project: "spotify-predictor",
+          },
+          { names: ["SQL"], note: "With SQLite.", project: "budget-tracker" },
+        ],
+      },
+      {
+        title: "Web",
+        items: [
+          { names: ["Laravel", "PHP", "JavaScript"], project: "recube-block-creator" },
+          { names: ["Flask", "HTML"], project: "budget-tracker" },
+        ],
+      },
+      { title: "Also used", items: [{ names: ["React", "Java"] }] },
+    ] as SkillGroup[],
   },
   contact: {
     title: "Contact",
@@ -92,6 +107,19 @@ export const en = {
     linkedin: "LinkedIn",
     email: "Email",
     missing: "TODO: add to src/config/site.ts",
+  },
+  lap: {
+    title: "Your lap",
+    /** One name per track sector, in page order. */
+    sectors: ["Start", "Projects", "About", "Skills", "Contact"],
+    waiting: "Scroll from the start line to the finish to set a time.",
+    /** Followed by the name of a sector. */
+    longest: "You spent the longest in",
+    shortcut: "That was quick. Did you cut the track?",
+    best: "Your best",
+    record: "New personal best",
+    speed: "Your scroll speed",
+    again: "Drive another lap",
   },
   notFound: {
     title: "Off the track",

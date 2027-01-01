@@ -164,6 +164,34 @@ async function behaviour() {
   expect(unnamed === 0, `${unnamed} links or buttons without a name or target`);
   expect(await page.evaluate(() => getComputedStyle(document.querySelector("[data-car]")).pointerEvents === "none"), "car blocks clicks");
 
+  // The lap at the finish line: a quick jump is a shortcut, a real trip is timed and remembered.
+  const lap = await open();
+  const drive = (seconds) =>
+    lap.evaluate(async (pause) => {
+      const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const max = document.documentElement.scrollHeight - innerHeight;
+      scrollTo({ top: 0, behavior: "instant" });
+      await frames();
+      for (let i = 1; i <= 20; i++) {
+        scrollTo({ top: (max * i) / 20, behavior: "instant" });
+        await frames();
+        if (i !== 8) continue;
+        const now = performance.now.bind(performance);
+        performance.now = () => now() + pause * 1000;
+      }
+      await frames();
+      const panel = document.querySelector("[data-lap]");
+      return { text: panel.innerText, state: panel.dataset.lap, best: Number(localStorage.getItem("best-lap")) };
+    }, seconds);
+  const quick = await drive(0);
+  expect(quick.state === "done" && quick.text.includes("cut the track") && !quick.best, "a shortcut is not recognised");
+  const real = await drive(20);
+  expect(real.text.includes("longest in Projects") && real.best > 20000 && real.best < 28000, `wrong lap: ${real.text}`);
+  const faster = await drive(10);
+  expect(faster.text.includes("New personal best") && faster.best < real.best, "a faster lap is not a new best");
+  const broken = await lap.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].map((a) => a.getAttribute("href")).filter((h) => h !== "#" && !document.querySelector(h)));
+  expect(broken.length === 0, `links to nowhere: ${broken}`);
+
   // Reduced motion: no movement for a small scroll, but the car is never left behind.
   const calm = await open({ reducedMotion: "reduce" });
   const after = async (top) => {

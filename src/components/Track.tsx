@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { driveLap } from "@/lib/lap";
 import { buildCircuit, pointAt, progressAt, type Circuit } from "@/lib/circuit";
 import { Car } from "./Car";
 import styles from "./Track.module.css";
 
 type Props = { labels: { sector: string; start: string; finish: string } };
-type Layout = Circuit & { width: number; height: number; track: number; range: number; view: number; left: number; top: number };
+type Layout = Circuit & { width: number; height: number; track: number; range: number; view: number; left: number; top: number; gates: number[] };
 
 /**
  * Draws the circuit through the empty lanes of the page and lets the car follow it.
@@ -32,8 +33,11 @@ export function Track({ labels }: Props) {
       // Not innerHeight: that changes while a phone's address bar slides away, and the car would jump.
       const view = screen.current!.offsetHeight;
       const range = Math.max(1, document.documentElement.scrollHeight - view);
+      const circuit = buildCircuit(lanes, track, range);
+      const { sectors, start, finish } = circuit;
       setLayout({
-        ...buildCircuit(lanes, track, range),
+        ...circuit,
+        gates: sectors.slice(1).map((sector) => (sector.y - start.y) / (finish.y - start.y)),
         width: origin.width,
         height: origin.height,
         left: origin.x + window.scrollX,
@@ -57,6 +61,7 @@ export function Track({ labels }: Props) {
     let frame = 0;
     const update = () => {
       frame = 0;
+      driveLap(window.scrollY / layout.range, layout.gates);
       const useScript = scripted || calm.matches;
       if (!useScript) {
         host.current!.removeAttribute("data-scripted");

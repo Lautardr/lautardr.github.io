@@ -1,0 +1,136 @@
+/* A pit wall screen: dark in both themes. */
+.screen {
+  max-width: 34rem;
+  margin-top: 2.5rem;
+  padding: 1.1rem 1.25rem 0.5rem;
+  border-radius: 14px 44px 14px 14px;
+  background: #14273d;
+  color: #eaf1f7;
+  font-variant-numeric: tabular-nums;
+}
+
+:global([data-theme="night"]) .screen {
+  background: #1b3150;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-right: 1rem;
+}
+
+.title {
+  font-size: var(--step-1);
+  font-variation-settings: "wght" 760, "wdth" 104;
+}
+
+.total {
+  color: #ffc52e;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-variation-settings: "wght" 760, "wdth" 100;
+  line-height: 1.3;
+}
+
+.sectors {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+
+.sectors li {
+  display: flex;
+  justify-content: space-between;
+  padding-left: 0.6rem;
+  border-left: 4px solid #4d6583;
+  line-height: 1.4;
+}
+
+@media (min-width: 40rem) {
+  .sectors {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .sectors li {
+    display: grid;
+    padding: 0.3rem 0 0;
+    border-top: 4px solid #4d6583;
+    border-left: 0;
+  }
+}
+
+.sectors .longest {
+  border-color: #ff8000;
+}
+
+.split {
+  font-weight: 700;
+}
+
+.chart {
+  margin: 1rem 0 0.5rem;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: 3.25rem;
+}
+
+.chart path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart figcaption {
+  color: #b0c1d3;
+}
+
+.base {
+  stroke: #4d6583;
+  stroke-width: 1;
+}
+
+.trace {
+  stroke: #ffc52e;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  animation: wipe 1.1s ease-out both;
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% -1% -10% 0);
+  }
+}
+
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.bottom a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-underline-offset: 0.25em;
+}
+
+.bottom .off {
+  visibility: hidden;
+}
+
+.screen :focus-visible {
+  outline-color: #ffc52e;
+}
