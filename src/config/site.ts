@@ -7,9 +7,9 @@ export const site = {
   /** Public address once published, e.g. "https://example.com". Used for share previews. */
   url: null as string | null,
 
-  githubUser: "rominou007",
+  githubUser: "lautardr",
   links: {
-    github: "https://github.com/rominou007",
+    github: "https://github.com/lautardr",
     /** TODO: full LinkedIn profile URL */
     linkedin: null as string | null,
     /** TODO: the address you want recruiters to use (it will be public) */

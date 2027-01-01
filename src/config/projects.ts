@@ -45,6 +45,29 @@ export const projects: ProjectEntry[] = [
     },
   },
   {
+    id: "spotify-predictor",
+    repo: "spotify_predictor",
+    tech: ["Python", "Jupyter Notebook"],
+    text: {
+      en: {
+        title: "Spotify predictor",
+        description:
+          "A data mining project that predicts how many weeks a song stays in the Billboard Hot 100 from its Spotify audio features.",
+      },
+    },
+  },
+  {
+    id: "kampusbank",
+    repo: "projet_banque",
+    tech: ["Python", "Tkinter"],
+    text: {
+      en: {
+        title: "KampusBank",
+        description: "A desktop banking app, built as a team of four.",
+      },
+    },
+  },
+  {
     id: "recube-block-creator",
     // Hidden until Recube confirms it can be shown.
     hidden: true,
@@ -60,4 +83,4 @@ export const projects: ProjectEntry[] = [
 ];
 
 /** Public repos that should never appear (the profile README repo, for example). */
-export const hiddenRepos: string[] = ["rominou007"];
+export const hiddenRepos: string[] = ["lautardr"];
