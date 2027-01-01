@@ -16,6 +16,8 @@ export type Circuit = {
   finish: Point;
   /** Share of the path covered at evenly spaced scroll positions, from 0 to 1. */
   progress: number[];
+  /** Points along the path, for placing the car from a script. */
+  samples: Sample[];
 };
 
 type Segment = [Point, Point, Point, Point];
@@ -99,6 +101,7 @@ export function buildCircuit(lanes: Rect[], trackWidth: number, scrollRange: num
     start: at(0),
     finish: samples[samples.length - 1],
     progress: progressTable(samples, total, scrollRange),
+    samples,
   };
 }
 
@@ -172,6 +175,22 @@ function progressTable(samples: Sample[], total: number, scrollRange: number): n
     const window = raw.slice(step - w, step + w + 1);
     return window.reduce((sum, value) => sum + value, 0) / window.length;
   });
+}
+
+/** Position and heading after a share of the path, from 0 to 1. */
+export function pointAt(samples: Sample[], done: number): Point & { angle: number } {
+  const target = done * samples[samples.length - 1].distance;
+  let low = 0;
+  let high = samples.length - 1;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (samples[middle].distance <= target) low = middle;
+    else high = middle;
+  }
+  const [a, b] = [samples[low], samples[high]];
+  const t = (target - a.distance) / (b.distance - a.distance || 1);
+  const mix = (from: number, to: number) => from + (to - from) * t;
+  return { x: mix(a.x, b.x), y: mix(a.y, b.y), angle: mix(a.angle, b.angle) };
 }
 
 /** Reads the table at a scroll position between 0 and 1. */

@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { buildCircuit, progressAt, type Circuit } from "@/lib/circuit";
+import { buildCircuit, pointAt, progressAt, type Circuit } from "@/lib/circuit";
 import { Car } from "./Car";
 import styles from "./Track.module.css";
 
 type Props = { labels: { sector: string; start: string; finish: string } };
-type Layout = Circuit & { width: number; height: number; track: number };
+type Layout = Circuit & { width: number; height: number; track: number; range: number; view: number; left: number; top: number };
 
 /**
  * Draws the circuit through the empty lanes of the page and lets the car follow it.
@@ -15,6 +15,7 @@ type Layout = Circuit & { width: number; height: number; track: number };
  */
 export function Track({ labels }: Props) {
   const host = useRef<HTMLDivElement>(null);
+  const screen = useRef<HTMLDivElement>(null);
   const car = useRef<HTMLDivElement>(null);
   const trail = useRef<SVGPathElement>(null);
   const [layout, setLayout] = useState<Layout>();
@@ -28,11 +29,23 @@ export function Track({ labels }: Props) {
         return { x: box.x - origin.x, y: box.y - origin.y, width: box.width, height: box.height };
       });
       const track = parseFloat(getComputedStyle(element).getPropertyValue("--track"));
-      const range = document.documentElement.scrollHeight - window.innerHeight;
-      setLayout({ ...buildCircuit(lanes, track, range), width: origin.width, height: origin.height, track });
+      // Not innerHeight: that changes while a phone's address bar slides away, and the car would jump.
+      const view = screen.current!.offsetHeight;
+      const range = Math.max(1, document.documentElement.scrollHeight - view);
+      setLayout({
+        ...buildCircuit(lanes, track, range),
+        width: origin.width,
+        height: origin.height,
+        left: origin.x + window.scrollX,
+        top: origin.y + window.scrollY,
+        track,
+        range,
+        view,
+      });
     };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
+    observer.observe(screen.current!);
     return () => observer.disconnect();
   }, []);
 
@@ -45,27 +58,34 @@ export function Track({ labels }: Props) {
     const update = () => {
       frame = 0;
       const useScript = scripted || calm.matches;
-      host.current!.toggleAttribute("data-scripted", useScript);
-      if (!useScript) return;
-      const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (!useScript) {
+        host.current!.removeAttribute("data-scripted");
+        car.current!.style.transform = "";
+        trail.current!.style.strokeDashoffset = "";
+        return;
+      }
+      host.current!.dataset.scripted = calm.matches ? "hop" : "follow";
+      const { range, view } = layout;
       let scroll = window.scrollY;
       if (calm.matches && scroll < range - 1) {
         // No continuous motion: the car hops just ahead of the reader, so it stays in view.
-        const hop = window.innerHeight * 0.15;
+        const hop = view * 0.15;
         scroll = Math.min(range, Math.ceil(scroll / hop) * hop);
       }
       const done = progressAt(layout.progress, scroll / range);
-      car.current!.style.offsetDistance = `${done * 100}%`;
+      const { x, y, angle } = pointAt(layout.samples, done);
+      // Phones scroll the page before this runs. A following car is therefore fixed to the screen,
+      // otherwise every frame would drag it along with the page and then put it back.
+      const [dx, dy] = calm.matches ? [0, 0] : [layout.left, layout.top - window.scrollY];
+      car.current!.style.transform = `translate3d(${x + dx}px, ${y + dy}px, 0) translate(-50%, -50%) rotate(${angle}deg)`;
       trail.current!.style.strokeDashoffset = `${1 - done}`;
     };
     const request = () => void (frame ||= requestAnimationFrame(update));
     update();
     addEventListener("scroll", request, { passive: true });
-    addEventListener("resize", request);
     calm.addEventListener("change", request);
     return () => {
       removeEventListener("scroll", request);
-      removeEventListener("resize", request);
       calm.removeEventListener("change", request);
       cancelAnimationFrame(frame);
     };
@@ -86,6 +106,7 @@ export function Track({ labels }: Props) {
       style={{ "--drive": drive } as React.CSSProperties}
       aria-hidden="true"
     >
+      <div ref={screen} className={styles.screen} />
       {layout && (
         <>
           <svg className={styles.ground} width={layout.width} height={layout.height}>
@@ -115,7 +136,7 @@ export function Track({ labels }: Props) {
           <svg className={styles.ground} width={layout.width} height={layout.height}>
             <path ref={trail} className={styles.trail} d={layout.path} pathLength={1} />
           </svg>
-          <div ref={car} className={styles.car} data-car="" style={{ offsetPath: `path("${layout.path}")` }}>
+          <div ref={car} className={styles.car} data-car="" style={{ "--route": `path("${layout.path}")` } as React.CSSProperties}>
             <Car />
           </div>
         </>

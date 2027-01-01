@@ -1,5 +1,6 @@
 // Checks the exported site at three widths in both themes, in parallel, and saves screenshots to ./screenshots.
 // Usage: npm run build && npm run check
+// "npm run check desktop" or "npm run check phones" runs one half; both can run at the same time.
 import { mkdir } from "node:fs/promises";
 import { chromium, devices, firefox, webkit } from "playwright";
 import { serve } from "./serve.mjs";
@@ -7,6 +8,7 @@ import { serve } from "./serve.mjs";
 const sizes = [[360, 740], [768, 1024], [1440, 900]];
 /** Checked for layout and car problems, without screenshots to review by eye. */
 const inBetween = [[640, 900], [1024, 768], [1920, 1080]];
+const part = process.argv[2];
 const server = await serve(0);
 const base = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome" });
@@ -115,7 +117,22 @@ async function behaviour() {
     await page.goto(base, { waitUntil: "networkidle" });
     return page;
   };
-  const distance = (page) => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("[data-car]")).offsetDistance));
+  /** Percentage of the track covered, measured from where the car is drawn. */
+  const distance = (page) =>
+    page.evaluate(() => {
+      const box = document.querySelector("[data-car]").getBoundingClientRect();
+      const road = document.querySelector("svg path[pathLength]");
+      const origin = road.ownerSVGElement.getBoundingClientRect();
+      const [x, y] = [(box.left + box.right) / 2 - origin.left, (box.top + box.bottom) / 2 - origin.top];
+      const total = road.getTotalLength();
+      let best = { gap: Infinity, part: 0 };
+      for (let part = 0; part <= 2000; part++) {
+        const p = road.getPointAtLength((total * part) / 2000);
+        const gap = Math.hypot(p.x - x, p.y - y);
+        if (gap < best.gap) best = { gap, part };
+      }
+      return best.gap > 3 ? NaN : best.part / 20;
+    });
   const toEnd = (page) =>
     page.evaluate(async () => {
       scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
@@ -196,6 +213,20 @@ async function phone(name, engine, device, reducedMotion) {
     if (at.top < 40 || at.bottom > at.height) problems.push(`car off screen at ${i * 10}%`);
     if (at.wide) problems.push("page is too wide");
   }
+  if (reducedMotion === "no-preference") {
+    // Phones scroll before the script runs. The car must not be dragged along with the page in the meantime.
+    const dragged = await page.evaluate(async () => {
+      const top = () => document.querySelector("[data-car]").getBoundingClientRect().top;
+      // Without a touch screen the browser itself drives the car, in step with the page.
+      if (!document.querySelector("[data-scripted]")) return matchMedia("(pointer: coarse)").matches ? Infinity : 0;
+      scrollTo({ top: 1000, behavior: "instant" });
+      for (let n = 0; n < 4; n++) await new Promise((done) => requestAnimationFrame(done));
+      const before = top();
+      scrollTo({ top: 1060, behavior: "instant" });
+      return Math.abs(top() - before);
+    });
+    if (dragged > 1) problems.push(`car shakes: dragged ${Math.round(dragged)}px by a 60px scroll`);
+  }
   await own.close();
   failed ||= problems.length > 0;
   console.log(`${problems.length ? "FAIL" : "ok  "} ${name}, motion ${reducedMotion}`, problems.join("\n     "));
@@ -232,21 +263,22 @@ async function swipe(reducedMotion) {
   console.log(`${problem ? "FAIL" : "ok  "} swipe, motion ${reducedMotion}`, problem);
 }
 
-await Promise.all([
-  behaviour(),
-  ...sizes.flatMap((size) => ["day", "night"].map((theme) => check(size, theme))),
-  ...inBetween.map((size) => check(size, "day")),
-]);
+if (part !== "phones") {
+  await Promise.all([
+    behaviour(),
+    ...sizes.flatMap((size) => ["day", "night"].map((theme) => check(size, theme))),
+    ...inBetween.map((size) => check(size, "day")),
+  ]);
+}
 // After the rest, so six more browsers don't start at the same time.
-for (const motion of ["no-preference", "reduce"]) {
+for (const motion of part === "desktop" ? [] : ["no-preference", "reduce"]) {
   await Promise.all([
     phone("iPhone Safari engine", webkit, devices["iPhone 15"], motion),
     phone("Android Chrome", chromium, devices["Pixel 7"], motion),
     phone("Firefox, phone size", firefox, { viewport: { width: 390, height: 800 } }, motion),
   ]);
 }
-await swipe("no-preference");
-await swipe("reduce");
+if (part !== "desktop") await Promise.all([swipe("no-preference"), swipe("reduce")]);
 await browser.close();
 server.close();
 process.exitCode = failed ? 1 : 0;
