@@ -38,7 +38,7 @@ export const en = {
     title: "About",
     paragraphs: [
       "I started out in mechanical engineering at UCL and now study data and AI at ECE Paris, where I'm in the third year of my Bachelor's. I've also worked as an analyst intern at a gas trading consultancy and as a software development intern at a video game company.",
-      "I'm bilingual in French and English, and speak intermediate Spanish. Away from the screen I follow Formula 1, drive karts and ski, and I spent eight years as a fencing coach.",
+      "I'm bilingual in French and English, and speak intermediate Spanish.",
     ],
     timelineTitle: "Timeline",
     timeline: [
