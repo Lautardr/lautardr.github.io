@@ -17,7 +17,9 @@
   --asphalt: #3c4856;
   --asphalt-edge: #ffffff;
   --panel: #c4dcf3;
-  --panel-track: #1558c0;
+  --panel-track: #3c4856;
+  --panel-edge: #ffffff;
+  --panel-plan: #3c4856;
   --shadow: rgb(18 38 58 / 0.22);
 
   --font-display: var(--font-anybody), "Arial Black", sans-serif;
@@ -55,7 +57,9 @@
   --asphalt: #33445c;
   --asphalt-edge: #93a8c0;
   --panel: #1b3a66;
-  --panel-track: #ffd25a;
+  --panel-track: #0f1d31;
+  --panel-edge: #93a8c0;
+  --panel-plan: #93a8c0;
   --shadow: rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }

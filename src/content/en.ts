@@ -33,7 +33,7 @@ export const en = {
   },
   projects: {
     title: "Projects",
-    intro: "Each project gets its own circuit, drawn from its name. Dashed ones are still under construction.",
+    intro: "Things I've built at school, at work and on my own. A dashed circuit means it's still in progress.",
     comingSoon: "Coming soon",
     privateCode: "The code is private.",
     viewRepo: "View on GitHub",

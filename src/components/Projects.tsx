@@ -27,7 +27,7 @@ export async function Projects() {
 
 function Card({ card }: { card: ProjectCard }) {
   const image = card.image && publicFile(card.image.file);
-  const circuit = miniCircuit(card.title);
+  const circuit = miniCircuit(card.title, card.circuit);
   return (
     <li id={`project-${card.id}`} className={`${styles.card} ${card.featured ? styles.featured : ""} ${card.comingSoon ? "" : styles.live}`}>
       <div className={styles.panel}>
@@ -36,8 +36,19 @@ function Card({ card }: { card: ProjectCard }) {
           <img src={image} alt={card.image!.alt} loading="lazy" width={640} height={360} />
         ) : (
           <svg viewBox="0 0 320 180" aria-hidden="true">
-            <path className={styles.road} d={circuit} />
-            <path className={styles.lap} d={circuit} pathLength={100} />
+            {!card.comingSoon && (
+              <>
+                <path className={styles.kerb} d={circuit.kerbs} />
+                <path className={styles.kerbStripes} d={circuit.kerbs} />
+                <path className={styles.edge} d={circuit.road} />
+              </>
+            )}
+            <path className={styles.road} d={circuit.road} />
+            <path className={styles.lap} d={circuit.road} pathLength={100} />
+            <g transform={`translate(${circuit.start.x} ${circuit.start.y}) rotate(${circuit.start.angle})`}>
+              <path className={styles.line} d="M0-6V6" />
+              <path className={styles.lineChecks} d="M0-6V6" />
+            </g>
           </svg>
         )}
         {card.comingSoon && <span className={styles.badge}>{t.projects.comingSoon}</span>}

@@ -1,4 +1,5 @@
 import type { Locale } from "@/content";
+import type { CircuitName } from "@/lib/miniCircuit";
 
 export type ProjectText = { title: string; description: string };
 
@@ -13,7 +14,9 @@ export type ProjectEntry = {
   text?: Partial<Record<Locale, ProjectText>>;
   /** Replaces the repo's main language. */
   tech?: string[];
-  /** File in /public, e.g. "projects/f1.webp". Without one, a circuit is drawn from the title. */
+  /** Circuit on the card, from src/lib/miniCircuit.ts. Without one, a layout is picked from the title. */
+  circuit?: CircuitName;
+  /** File in /public, e.g. "projects/f1.webp". Shown instead of the circuit. */
   image?: { file: string; alt: string };
   /** Featured cards are larger and come first. */
   featured?: boolean;
@@ -26,6 +29,7 @@ export type ProjectEntry = {
 export const projects: ProjectEntry[] = [
   {
     id: "recube-block-creator",
+    circuit: "infield",
     // Shown with permission, without a link to the code.
     privateCode: true,
     tech: ["Laravel", "Three.js"],
@@ -39,6 +43,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     id: "budget-tracker",
+    circuit: "speedway",
     repo: "project1",
     tech: ["Flask", "SQLite"],
     text: {
@@ -50,6 +55,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     id: "spotify-predictor",
+    circuit: "esses",
     repo: "spotify_predictor",
     tech: ["Python", "Jupyter Notebook"],
     text: {
@@ -62,6 +68,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     id: "kampusbank",
+    circuit: "hairpins",
     repo: "projet_banque",
     tech: ["Python", "Tkinter"],
     text: {
@@ -73,6 +80,7 @@ export const projects: ProjectEntry[] = [
   },
   {
     id: "f1-race-prediction",
+    circuit: "street",
     // repo: "name-of-the-repo",
     tech: ["Python", "Machine learning"],
     text: {

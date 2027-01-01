@@ -39,27 +39,53 @@
   object-fit: cover;
 }
 
-.road,
-.lap {
+.panel path {
   fill: none;
-  stroke-linejoin: round;
 }
 
+/* Dashed while the project is still being built. */
 .road {
-  stroke: var(--panel-track);
+  stroke: var(--panel-plan);
   stroke-width: 9;
-  stroke-dasharray: 14 9;
+  stroke-dasharray: 12 7;
 }
 
 .live .road {
+  stroke: var(--panel-track);
   stroke-dasharray: none;
+}
+
+.edge {
+  stroke: var(--panel-edge);
+  stroke-width: 12;
+}
+
+.kerb {
+  stroke: #ffffff;
+  stroke-width: 16;
+}
+
+.kerbStripes {
+  stroke: #d93a26;
+  stroke-width: 16;
+  stroke-dasharray: 4;
+}
+
+.line {
+  stroke: #ffffff;
+  stroke-width: 5;
+}
+
+.lineChecks {
+  stroke: #12263a;
+  stroke-width: 5;
+  stroke-dasharray: 2;
 }
 
 /* A flying lap, drawn on hover. */
 .lap {
-  stroke: var(--red);
-  stroke-width: 9;
-  stroke-linecap: round;
+  stroke: #ffc52e;
+  stroke-width: 2.5;
   stroke-dasharray: 0 100;
   opacity: 0;
 }
