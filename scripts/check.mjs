@@ -93,6 +93,11 @@ async function followCar() {
   if (innerWidth >= 1440 && stand && stand.y + stand.height < document.body.offsetHeight - 700) problems.add("no grandstand at the finish");
   const page = land.getBoundingClientRect();
   const areas = objects.map((object) => ({ object, box: object.getBBox() }));
+  if (innerWidth < 1024) {
+    for (const { object, box } of areas) {
+      if (box.x < 0 || box.x + box.width > innerWidth) problems.add(`${object.dataset.object} cut off by the edge`);
+    }
+  }
   for (const b of boxes) {
     for (let x = b.left; x <= b.right; x += 5) {
       for (const y of [b.top + 3, (b.top + b.bottom) / 2, b.bottom - 3]) {

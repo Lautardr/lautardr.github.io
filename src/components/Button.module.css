@@ -57,4 +57,8 @@
   .button svg {
     display: none;
   }
+
+  .button {
+    padding-inline: 1.1rem;
+  }
 }

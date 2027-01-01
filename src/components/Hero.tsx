@@ -30,14 +30,16 @@ export function Hero() {
           <Button href={site.links.github} icon={<RepoIcon />}>
             {hero.github}
           </Button>
-          <Button href={cv} icon={<DownloadIcon />} variant="outline" download>
-            {cv ? hero.cv : hero.cvMissing}
-          </Button>
-          {cvFrench && (
-            <a className={styles.french} href={cvFrench} hrefLang="fr" download>
-              {hero.cvFrench}
-            </a>
-          )}
+          <div className={cvFrench ? styles.cv : undefined}>
+            <Button href={cv} icon={<DownloadIcon />} variant="outline" download>
+              {cv ? hero.cv : hero.cvMissing}
+            </Button>
+            {cvFrench && (
+              <a className={styles.french} href={cvFrench} hrefLang="fr" aria-label={hero.cvFrenchLabel} title={hero.cvFrenchLabel} download>
+                {hero.cvFrench}
+              </a>
+            )}
+          </div>
         </div>
       </div>
     </Section>

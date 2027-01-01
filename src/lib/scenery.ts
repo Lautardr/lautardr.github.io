@@ -77,8 +77,11 @@ export function buildScenery({ width, height, track, road, bounds, text }: Input
   };
   const offText = (x: number, y: number, r: number) =>
     !text.some((box) => x + r > box.left - 12 && x - r < box.right + 12 && y + r > box.top - 8 && y - r < box.bottom + 8);
+  // With narrow margins, things cut off by the edge are mere specks: only whole ones there.
+  const narrow = width < 1024;
+  const whole = (x: number, r: number) => !narrow || (x - r >= 3 && x + r * 1.4 <= width - 3);
   const free = (x: number, y: number, r: number, gap = 0) =>
-    offText(x, y, r) && offRoad(x, y, verge + r) && !taken.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + r + gap) && !near(blocked, x, y, r + 4);
+    whole(x, r) && offText(x, y, r) && offRoad(x, y, verge + r) && !taken.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + r + gap) && !near(blocked, x, y, r + 4);
   const near = (boxes: Box[], x: number, y: number, r: number) =>
     boxes.some((b) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) < r);
   const freeBox = (box: Box) => {
@@ -305,7 +308,7 @@ export function buildScenery({ width, height, track, road, bounds, text }: Input
     return row ? (x - r > row.x + 6 ? 1 : x + r < row.x - 10 ? -1 : 0) : -1;
   };
   const sea =
-    shore.length > 2 ? `M${width + 60} ${n(shore[0].y)}` +
+    shore.length > 2 && Math.min(...shore.map((p) => p.x)) < width - 50 ? `M${width + 60} ${n(shore[0].y)}` +
         // Each point pulls the curve, which passes halfway between neighbours: no corners.
         shore.slice(0, -1).map((p, i) => `${i ? "Q" + n(p.x) + " " + n(p.y) + " " : "L"}${n((p.x + shore[i + 1].x) / 2)} ${n((p.y + shore[i + 1].y) / 2)}`).join("") +
         `L${width + 60} ${n(shore[shore.length - 1].y)}Z` : "";
@@ -339,10 +342,10 @@ export function buildScenery({ width, height, track, road, bounds, text }: Input
 
   /* 4. Town: houses on a loose street grid. */
   const block = 78 * size;
-  // Phones only have room between the paragraphs, so look for it in finer steps.
-  for (let y = bounds[3] + block * (phone ? 0.3 : 0.7); y < ends[3] - block * 0.5; y += phone ? block / 6 : block) {
-    for (let x = block * 0.2; x < width + block; x += phone ? block * 0.9 : block) {
-      if (!phone && random() < 0.14) {
+  // Narrow screens only have room between the paragraphs, so look for it in finer steps.
+  for (let y = bounds[3] + block * (narrow ? 0.3 : 0.7); y < ends[3] - block * 0.5; y += narrow ? block / 6 : block) {
+    for (let x = block * 0.2; x < width + block; x += narrow ? block * 0.9 : block) {
+      if (!narrow && random() < 0.14) {
         grove(x, y, 3, 16);
         continue;
       }

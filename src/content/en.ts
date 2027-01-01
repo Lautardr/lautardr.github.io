@@ -26,7 +26,9 @@ export const en = {
       "Data & AI student at ECE Paris, with a background in mechanical engineering and software development.",
     github: "GitHub",
     cv: "Download CV",
-    cvFrench: "CV in French",
+    /** Short label on the end of the CV button, and its full name for screen readers. */
+    cvFrench: "FR",
+    cvFrenchLabel: "Download CV in French",
     cvMissing: "CV coming soon",
   },
   projects: {
