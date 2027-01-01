@@ -80,6 +80,46 @@ async function followCar() {
     if (x + half > innerWidth || x - half < 0) problems.add("track leaves the page");
   }
 
+  // Nothing in the landscape may stand behind text. Shadows may brush past it.
+  const land = document.querySelector("[data-scenery]");
+  const objects = [...land.querySelectorAll("[data-object]:not([data-object=shadow])")];
+  // Narrower screens show whatever fits between the text.
+  const wanted = ["treeA", "roofA", ...(innerWidth >= 1440 ? ["cab", "stand", "hull", "lamp"] : [])];
+  for (const name of wanted) {
+    if (!objects.some((object) => object.dataset.object === name)) problems.add(`no ${name} in the landscape`);
+  }
+  // The finish needs its grandstand on wide screens.
+  const stand = objects.find((object) => object.dataset.object === "stand")?.getBBox();
+  if (innerWidth >= 1440 && stand && stand.y + stand.height < document.body.offsetHeight - 700) problems.add("no grandstand at the finish");
+  const page = land.getBoundingClientRect();
+  const areas = objects.map((object) => ({ object, box: object.getBBox() }));
+  for (const b of boxes) {
+    for (let x = b.left; x <= b.right; x += 5) {
+      for (const y of [b.top + 3, (b.top + b.bottom) / 2, b.bottom - 3]) {
+        const point = new DOMPoint(x - page.left, y - page.top - scrollY);
+        for (const { object, box } of areas) {
+          if (point.x < box.x || point.x > box.x + box.width || point.y < box.y || point.y > box.y + box.height) continue;
+          if (object.isPointInFill(point)) problems.add(`${object.dataset.object} behind "${b.text}"`);
+        }
+      }
+    }
+  }
+  // Text colours against all five grounds (4.5:1 is the accessibility minimum).
+  const probe = document.body.appendChild(document.createElement("i"));
+  const light = (name) => {
+    probe.style.cssText = `color: var(${name}); transition: none`;
+    const [r, g, b] = getComputedStyle(probe).color.match(/[\d.]+/g).map((v) => (v / 255 <= 0.04045 ? v / 3294.6 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  for (const ink of ["--ink", "--ink-soft", "--blue"]) {
+    for (let i = 1; i <= 5; i++) {
+      const [low, high] = [light(ink), light(`--ground-${i}`)].sort((a, b) => a - b);
+      const ratio = (high + 0.05) / (low + 0.05);
+      if (ratio < 4.5) problems.add(`${ink} on ground ${i} is only ${ratio.toFixed(2)}:1`);
+    }
+  }
+  probe.remove();
+
   const max = document.documentElement.scrollHeight - innerHeight;
   let previous = -1;
   for (let i = 0; i <= 60; i++) {

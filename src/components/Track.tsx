@@ -2,12 +2,36 @@
 
 import { useEffect, useRef, useState } from "react";
 import { driveLap } from "@/lib/lap";
-import { buildCircuit, pointAt, progressAt, type Circuit } from "@/lib/circuit";
+import { buildCircuit, pointAt, progressAt, type Circuit, type Rect } from "@/lib/circuit";
+import { buildScenery, type Scenery as SceneryData } from "@/lib/scenery";
 import { Car } from "./Car";
+import { Floodlights, Scenery } from "./Scenery";
 import styles from "./Track.module.css";
 
 type Props = { labels: { sector: string; start: string; finish: string } };
-type Layout = Circuit & { width: number; height: number; track: number; range: number; view: number; left: number; top: number; gates: number[] };
+type Layout = Circuit & { width: number; height: number; track: number; range: number; view: number; left: number; top: number; gates: number[]; scenery: SceneryData; page: { left: number; top: number; width: number; height: number } };
+
+/** Surrounds a circuit with scenery, in page coordinates and clear of everything there is to read. */
+function landscape(circuit: Circuit, lanes: Rect[], track: number, page: Layout["page"]): SceneryData {
+  const readable = [...document.querySelectorAll("main :is(h1, h2, h3, h4, p, a, li, figure, [data-lap], [data-clear]), footer")];
+  const text = readable.map((element) => {
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    return { left: left + window.scrollX, right: right + window.scrollX, top: top + window.scrollY, bottom: bottom + window.scrollY };
+  });
+  // The header, which would cut things in half.
+  text.push({ left: 0, right: page.width, top: 0, bottom: page.top + 6 });
+  // Labels painted beside the road.
+  for (const { x, y } of [circuit.start, ...circuit.sectors.slice(1), circuit.finish]) {
+    text.push({ left: x + page.left - track * 3.2, right: x + page.left + track * 2.8, top: y + page.top - 14, bottom: y + page.top + 22 });
+  }
+  return buildScenery({
+    ...page,
+    track,
+    text,
+    road: circuit.samples.map(({ x, y, angle }) => ({ x: x + page.left, y: y + page.top, angle })),
+    bounds: lanes.map((lane, i) => (i ? page.top + (lanes[i - 1].y + lanes[i - 1].height + lane.y) / 2 : 0)),
+  });
+}
 
 /**
  * Draws the circuit through the empty lanes of the page and lets the car follow it.
@@ -32,7 +56,14 @@ export function Track({ labels }: Props) {
       const track = parseFloat(getComputedStyle(element).getPropertyValue("--track"));
       // Not innerHeight: that changes while a phone's address bar slides away, and the car would jump.
       const view = screen.current!.offsetHeight;
-      const range = Math.max(1, document.documentElement.scrollHeight - view);
+      // Not scrollHeight: the scenery itself would keep a shrinking page tall.
+      const page = {
+        left: origin.x + window.scrollX,
+        top: origin.y + window.scrollY,
+        width: document.documentElement.clientWidth,
+        height: document.body.offsetHeight,
+      };
+      const range = Math.max(1, page.height - view);
       const circuit = buildCircuit(lanes, track, range);
       const { sectors, start, finish } = circuit;
       setLayout({
@@ -40,15 +71,17 @@ export function Track({ labels }: Props) {
         gates: sectors.slice(1).map((sector) => (sector.y - start.y) / (finish.y - start.y)),
         width: origin.width,
         height: origin.height,
-        left: origin.x + window.scrollX,
-        top: origin.y + window.scrollY,
+        left: page.left,
+        top: page.top,
         track,
         range,
         view,
+        page,
+        scenery: landscape(circuit, lanes, track, page),
       });
     };
     const observer = new ResizeObserver(measure);
-    observer.observe(element);
+    observer.observe(document.body);
     observer.observe(screen.current!);
     return () => observer.disconnect();
   }, []);
@@ -114,6 +147,7 @@ export function Track({ labels }: Props) {
       <div ref={screen} className={styles.screen} />
       {layout && (
         <>
+          <Scenery scenery={layout.scenery} kerbs={layout.kerbs} page={layout.page} />
           <svg className={styles.ground} width={layout.width} height={layout.height}>
             {layout.kerbs.map((kerb, i) => (
               <g key={i}>
@@ -138,7 +172,8 @@ export function Track({ labels }: Props) {
             <Grid {...layout.start} track={layout.track} label={labels.start} />
             <Finish {...layout.finish} track={layout.track} label={labels.finish} />
           </svg>
-          <svg className={styles.ground} width={layout.width} height={layout.height}>
+          <Floodlights scenery={layout.scenery} track={layout.track} page={layout.page} />
+          <svg className={`${styles.ground} ${styles.line}`} width={layout.width} height={layout.height}>
             <path ref={trail} className={styles.trail} d={layout.path} pathLength={1} />
           </svg>
           <div ref={car} className={styles.car} data-car="" style={{ "--route": `path("${layout.path}")` } as React.CSSProperties}>

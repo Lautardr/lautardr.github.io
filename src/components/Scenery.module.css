@@ -1,0 +1,103 @@
+.scenery,
+.floodlights {
+  position: absolute;
+  overflow: hidden;
+}
+
+.scenery path {
+  transition: fill 0.35s, stroke 0.35s;
+}
+
+.floodlights {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+:global([data-theme="night"]) .floodlights {
+  opacity: 1;
+}
+
+.scenery {
+  --shadow-cast: rgb(18 50 50 / 0.16);
+  --sea: #8cc9e0;
+  --shallows: #c3e6ea;
+  --gravel: #ead7a5;
+}
+
+:global([data-theme="night"]) .scenery {
+  --shadow-cast: rgb(0 0 0 / 0.28);
+  --sea: #10304d;
+  --shallows: #24506a;
+  --gravel: #443f36;
+}
+
+.sea {
+  fill: var(--sea);
+}
+
+.shallows {
+  fill: none;
+  stroke: var(--shallows);
+  stroke-width: 22;
+  stroke-linejoin: round;
+}
+
+.gravel {
+  fill: none;
+  stroke: var(--gravel);
+  stroke-width: calc(var(--track) * 1.25);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shadow {
+  fill: var(--shadow-cast);
+}
+
+.treeA { fill: #5fa36a; }
+.treeB { fill: #75b47a; }
+.treeC { fill: #4c8f5b; }
+.leaf { fill: #8cc68b; }
+.hull { fill: #ffffff; }
+.deck { fill: #c98f5a; }
+.roofA { fill: #dd8160; }
+.roofAShade { fill: #c46a4c; }
+.roofB { fill: #8a9bb0; }
+.roofBShade { fill: #71839a; }
+.window { fill: #f6e3d3; }
+.white { fill: #ffffff; }
+.blue { fill: #3f7fd0; }
+.orange { fill: #ff8f2b; }
+.cab { fill: #2b3c50; }
+.stand { fill: #c3ccd6; }
+.step { fill: #98a6b5; }
+.crowdA { fill: #d93a26; }
+.crowdB { fill: #1558c0; }
+.crowdC { fill: #ffffff; }
+.mast { fill: #40566b; }
+.lamp { fill: #f4f8fa; }
+
+:global([data-theme="night"]) {
+  .treeA { fill: #1d4c41; }
+  .treeB { fill: #235647; }
+  .treeC { fill: #183f38; }
+  .leaf { fill: #2d6552; }
+  .hull { fill: #93a8c0; }
+  .deck { fill: #ffd98a; }
+  .roofA { fill: #5d4049; }
+  .roofAShade { fill: #4b343e; }
+  .roofB { fill: #3c4d68; }
+  .roofBShade { fill: #2f3e57; }
+  .window { fill: #ffd25a; }
+  .white { fill: #a9b9ca; }
+  .blue { fill: #2c5490; }
+  .orange { fill: #b0682a; }
+  .cab { fill: #0a1420; }
+  .stand { fill: #405269; }
+  .step { fill: #2e3d52; }
+  .crowdA { fill: #c85a4b; }
+  .crowdB { fill: #6f9fe0; }
+  .crowdC { fill: #d5dfe9; }
+  .mast { fill: #7f93aa; }
+  .lamp { fill: #fff3cf; }
+}

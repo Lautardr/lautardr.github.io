@@ -1,6 +1,11 @@
 :root {
-  --haze: #e3ecf1;
-  --ground: var(--haze);
+  /* One ground per section: paddock, woods, coast, town, grandstands. */
+  --ground-1: #dbe9d8;
+  --ground-2: #cde3c8;
+  --ground-3: #f3e9cd;
+  --ground-4: #e6e4e1;
+  --ground-5: #d6e8cf;
+  --ground: var(--ground-1);
   --raised: #f4f8fa;
   --ink: #12263a;
   --ink-soft: #40566b;
@@ -14,7 +19,6 @@
   --panel: #c4dcf3;
   --panel-track: #1558c0;
   --shadow: rgb(18 38 58 / 0.22);
-  --flood: transparent;
 
   --font-display: var(--font-anybody), "Arial Black", sans-serif;
   --font-body: var(--font-atkinson), system-ui, sans-serif;
@@ -35,7 +39,11 @@
 }
 
 :root[data-theme="night"] {
-  --ground: #0d1b30;
+  --ground-1: #0f2230;
+  --ground-2: #0d2529;
+  --ground-3: #222635;
+  --ground-4: #161f33;
+  --ground-5: #0f262c;
   --raised: #172943;
   --ink: #eaf1f7;
   --ink-soft: #b0c1d3;
@@ -49,8 +57,24 @@
   --panel: #1b3a66;
   --panel-track: #ffd25a;
   --shadow: rgb(0 0 0 / 0.45);
-  --flood: rgb(255 226 150 / 0.34);
   color-scheme: dark;
+}
+
+/* The header takes the colour of the scene being read. */
+:root[data-current="2"] {
+  --ground: var(--ground-2);
+}
+
+:root[data-current="3"] {
+  --ground: var(--ground-3);
+}
+
+:root[data-current="4"] {
+  --ground: var(--ground-4);
+}
+
+:root[data-current="5"] {
+  --ground: var(--ground-5);
 }
 
 @media (min-width: 40rem) {

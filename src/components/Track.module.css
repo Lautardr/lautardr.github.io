@@ -60,6 +60,11 @@
   stroke-dasharray: calc(var(--track) * 0.22);
 }
 
+/* A layer of its own, so the growing line never redraws the landscape. */
+.line {
+  will-change: transform;
+}
+
 /* Telemetry line left behind by the car. */
 .trail {
   stroke: #ffc52e;
@@ -137,14 +142,6 @@
   height: auto;
 }
 
-/* Pool of floodlight that follows the car in the night race. */
-.car::before {
-  content: "";
-  position: absolute;
-  inset: -110% -40%;
-  background: radial-gradient(closest-side, var(--flood), transparent);
-}
-
 @supports (animation-timeline: scroll()) {
   .host:not([data-scripted]) :is(.car, .trail) {
     animation-duration: auto;
@@ -181,7 +178,7 @@
 }
 
 @media (max-width: 39.99rem) {
-  .trail,
+  .line,
   .kerb,
   .kerbStripes {
     display: none;

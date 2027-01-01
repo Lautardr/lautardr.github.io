@@ -26,6 +26,8 @@ npm run check     # after a build: layout, car and behaviour checks, screenshots
 | Every other sentence | `src/content/en.ts` |
 | Colours, font sizes, spacing | `src/app/globals.css` |
 | Shape of the circuit | `src/lib/circuit.ts` |
+| Landscape: what stands where | `src/lib/scenery.ts` |
+| Landscape: day and night colours | `src/components/Scenery.module.css`, `--ground-1` to `-5` in `globals.css` |
 
 **CV:** replace `public/romain-lautard-cv.pdf` (English) or `public/romain-lautard-cv-fr.pdf` (French) and rebuild.
 

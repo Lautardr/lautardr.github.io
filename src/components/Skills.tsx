@@ -10,7 +10,7 @@ export function Skills() {
         {t.skills.title}
       </h2>
       {t.skills.groups.map((group) => (
-        <div key={group.title} className={styles.group}>
+        <div key={group.title} className={styles.group} data-clear="">
           <h3 className={styles.groupTitle}>{group.title}</h3>
           <ul className={styles.list}>
             {group.items.map((skill) => {
