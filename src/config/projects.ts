@@ -83,4 +83,9 @@ export const projects: ProjectEntry[] = [
 ];
 
 /** Public repos that should never appear (the profile README repo, for example). */
-export const hiddenRepos: string[] = ["lautardr"];
+export const hiddenRepos: string[] = [
+  "lautardr",
+  // Hidden until they are cleaned up and have a description. Remove a line to show the repo again.
+  "TM",
+  "scooby-doo",
+];
