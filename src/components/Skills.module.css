@@ -1,0 +1,26 @@
+.title {
+  font-size: var(--step-4);
+  font-variation-settings: "wght" 820, "wdth" 108;
+}
+
+.list {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2rem;
+}
+
+.name {
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 0.35rem;
+  color: var(--blue);
+  font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem);
+  font-variation-settings: "wght" 700, "wdth" 100;
+  transition: font-variation-settings 0.7s var(--spring);
+}
+
+@media (hover: hover) {
+  .list li:hover .name {
+    font-variation-settings: "wght" 800, "wdth" 132;
+  }
+}

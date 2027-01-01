@@ -1,0 +1,78 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--ground);
+  transition: background-color 0.35s;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: var(--header);
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.home {
+  display: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.links {
+  display: flex;
+  gap: clamp(0.65rem, 2.5vw, 2rem);
+}
+
+.links a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+/* Underline painted like a kerb. */
+.links a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.35rem;
+  height: 5px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 8px, var(--raised) 8px 16px);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--spring);
+}
+
+.links a[aria-current]::after {
+  transform: none;
+}
+
+@media (hover: hover) {
+  .links a:hover::after {
+    transform: none;
+  }
+}
+
+@media (min-width: 40rem) {
+  .inner {
+    padding: 0 2rem;
+  }
+
+  .links a {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .home {
+    display: block;
+  }
+}

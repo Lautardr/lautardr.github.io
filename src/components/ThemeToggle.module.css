@@ -1,0 +1,106 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.text {
+  display: none;
+  font-size: 0.95rem;
+}
+
+.nightText {
+  display: none;
+}
+
+:global([data-theme="night"]) .nightText {
+  display: inline;
+}
+
+:global([data-theme="night"]) .dayText {
+  display: none;
+}
+
+.scene {
+  overflow: hidden;
+  border-radius: 18px;
+  transition: transform 0.6s var(--spring);
+}
+
+.toggle:active .scene {
+  transform: scale(0.9);
+  transition-duration: 0.1s;
+}
+
+.sky {
+  fill: #a9d3f5;
+  stroke: var(--ink);
+  stroke-width: 2;
+  transition: fill 0.35s;
+}
+
+:global([data-theme="night"]) .sky {
+  fill: #1b3a66;
+}
+
+.sun,
+.flood {
+  transition: transform 0.7s var(--spring);
+}
+
+.sun {
+  fill: var(--yellow);
+  stroke: #12263a;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform-origin: 18px 18px;
+}
+
+.flood {
+  transform: translateY(34px);
+}
+
+:global([data-theme="night"]) .sun {
+  transform: translateY(36px) rotate(120deg);
+}
+
+:global([data-theme="night"]) .flood {
+  transform: none;
+}
+
+.beam {
+  fill: #ffd25a;
+  opacity: 0.35;
+}
+
+.mast {
+  stroke: #eaf1f7;
+  stroke-width: 2;
+}
+
+.lamps {
+  fill: #eaf1f7;
+}
+
+.bulbs {
+  stroke: #e09a00;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+@media (hover: hover) {
+  .toggle:hover .scene {
+    transform: scale(1.07) rotate(-3deg);
+  }
+}
+
+@media (min-width: 48rem) {
+  .text {
+    display: inline;
+  }
+}

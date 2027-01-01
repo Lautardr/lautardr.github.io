@@ -1,0 +1,63 @@
+import type { Locale } from "@/content";
+
+export type ProjectText = { title: string; description: string };
+
+export type ProjectEntry = {
+  id: string;
+  /**
+   * Name of the GitHub repo. While it is missing or not public, the card says
+   * "coming soon". Once it is public, the card links to it at the next build.
+   */
+  repo?: string;
+  /** Replaces the repo's own name and description. */
+  text?: Partial<Record<Locale, ProjectText>>;
+  /** Replaces the repo's main language. */
+  tech?: string[];
+  /** File in /public, e.g. "projects/f1.webp". Without one, a circuit is drawn from the title. */
+  image?: { file: string; alt: string };
+  /** Featured cards are larger and come first. */
+  featured?: boolean;
+  hidden?: boolean;
+};
+
+/** Cards appear in this order. Public repos not listed here follow, newest first. */
+export const projects: ProjectEntry[] = [
+  {
+    id: "f1-race-prediction",
+    // repo: "name-of-the-repo",
+    tech: ["Python", "Machine learning"],
+    text: {
+      en: {
+        title: "F1 race prediction",
+        description: "A machine learning project in Python that sets out to predict Formula 1 races.",
+      },
+    },
+  },
+  {
+    id: "budget-tracker",
+    repo: "project1",
+    tech: ["Flask", "SQLite"],
+    text: {
+      en: {
+        title: "Budget tracker",
+        description: "A web app for keeping track of a budget, built with Flask and SQLite.",
+      },
+    },
+  },
+  {
+    id: "recube-block-creator",
+    // Hidden until Recube confirms it can be shown.
+    hidden: true,
+    tech: ["Laravel", "Three.js"],
+    text: {
+      en: {
+        title: "Recube block creator",
+        description:
+          "A tool from my internship at Recube that lets game designers create Minecraft Bedrock content.",
+      },
+    },
+  },
+];
+
+/** Public repos that should never appear (the profile README repo, for example). */
+export const hiddenRepos: string[] = ["rominou007"];

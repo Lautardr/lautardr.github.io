@@ -1,0 +1,72 @@
+.hero {
+  container-type: inline-size;
+  padding-top: clamp(1rem, 5vh, 4rem);
+}
+
+.name {
+  font-size: min(17.5cqi, 9rem);
+  line-height: 0.98;
+}
+
+.full {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  font-size: 1rem;
+}
+
+.word {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+}
+
+/* Wide letters, like the ones painted on a track. They stretch when touched. */
+.letter {
+  display: inline-block;
+  font-variation-settings: "wght" 840, "wdth" 108;
+  transition: font-variation-settings 0.7s var(--spring);
+}
+
+@media (hover: hover) {
+  .letter:hover {
+    font-variation-settings: "wght" 900, "wdth" 150;
+    transition-duration: 0.25s;
+  }
+}
+
+.pitch {
+  max-width: 36rem;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+.facts {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: clamp(1.25rem, 3vh, 2rem);
+}
+
+.facts div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.75rem;
+}
+
+.facts dt {
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+}

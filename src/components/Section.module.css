@@ -1,0 +1,28 @@
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--lane);
+  column-gap: var(--lane-gap);
+}
+
+.section + .section {
+  margin-top: var(--section-gap);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 64rem) {
+  .section {
+    grid-template-columns: minmax(0, 1fr) var(--lane-wide);
+  }
+
+  .left {
+    grid-template-columns: var(--lane-wide) minmax(0, 1fr);
+  }
+
+  .left .content {
+    order: 2;
+  }
+}

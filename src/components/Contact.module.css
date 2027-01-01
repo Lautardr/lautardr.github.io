@@ -1,0 +1,67 @@
+.contact {
+  min-height: 62vh;
+}
+
+.title {
+  font-size: var(--step-4);
+  font-variation-settings: "wght" 820, "wdth" 108;
+}
+
+.intro {
+  max-width: 32rem;
+  margin-top: 1.25rem;
+  font-size: var(--step-1);
+  line-height: 1.5;
+}
+
+.links {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.links li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+
+.links li > svg {
+  color: var(--blue);
+  transition: transform 0.6s var(--spring);
+}
+
+.label {
+  font-weight: 700;
+}
+
+.links li > :last-child {
+  grid-column: 2;
+  justify-self: start;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) {
+  .links li:hover > svg {
+    transform: rotate(-12deg) scale(1.2);
+  }
+}
+
+@media (min-width: 40rem) {
+  .links li {
+    grid-template-columns: auto 6rem 1fr;
+  }
+
+  .links li > :last-child {
+    grid-column: 3;
+  }
+}

@@ -1,0 +1,36 @@
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 20;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  background: var(--blue);
+  color: var(--on-blue);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.main {
+  position: relative;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.footer {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 40rem) {
+  .main,
+  .footer {
+    padding-inline: 2rem;
+  }
+}
