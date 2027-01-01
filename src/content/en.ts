@@ -86,7 +86,7 @@ export const en = {
   },
   contact: {
     title: "Contact",
-    intro: "Want to talk about data, a project or Formula 1? Get in touch.",
+    intro: "Want to talk about data or a project? Get in touch.",
     github: "GitHub",
     linkedin: "LinkedIn",
     email: "Email",
