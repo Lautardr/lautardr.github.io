@@ -26,14 +26,6 @@ export function Hero() {
           ))}
         </h1>
         <p className={styles.pitch}>{hero.pitch}</p>
-        <dl className={styles.facts} aria-label={hero.factsLabel}>
-          {hero.facts.map((fact) => (
-            <div key={fact.term}>
-              <dt>{fact.term}</dt>
-              <dd>{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
         <div className={styles.actions}>
           <Button href={site.links.github} icon={<RepoIcon />}>
             {hero.github}

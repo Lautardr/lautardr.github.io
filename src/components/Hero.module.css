@@ -58,26 +58,6 @@
   line-height: 1.4;
 }
 
-.facts {
-  display: grid;
-  gap: 0.35rem;
-  margin-top: clamp(1.25rem, 3vh, 2rem);
-}
-
-.facts div {
-  display: grid;
-  grid-template-columns: 6.5rem 1fr;
-  gap: 0.75rem;
-}
-
-.facts dt {
-  color: var(--ink-soft);
-}
-
-.facts dd {
-  font-weight: 700;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -93,4 +73,11 @@
   color: var(--blue);
   font-weight: 700;
   text-underline-offset: 0.25em;
+}
+
+/* Leaves the circuit enough height for its first bends. */
+@media (min-width: 64rem) {
+  .hero {
+    min-height: min(66vh, 40rem);
+  }
 }

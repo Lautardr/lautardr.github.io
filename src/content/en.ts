@@ -6,7 +6,7 @@ export const en = {
   meta: {
     title: "Romain Lautard, Data & AI student",
     description:
-      "Third-year Data & AI student at ECE Paris, looking for a 4 to 6 month internship in data analysis or AI in Paris or London from April 2027.",
+      "Portfolio of Romain Lautard, third-year Data & AI student at ECE Paris: projects, background and skills.",
   },
   skipLink: "Skip to content",
   nav: {
@@ -22,12 +22,6 @@ export const en = {
   hero: {
     pitch:
       "Data & AI student at ECE Paris, with a background in mechanical engineering and software development.",
-    factsLabel: "Internship I'm looking for",
-    facts: [
-      { term: "Looking for", value: "Internship in data analysis or AI" },
-      { term: "From", value: "April 2027, for 4 to 6 months" },
-      { term: "Where", value: "Paris or London, right to work in both" },
-    ],
     github: "GitHub",
     cv: "Download CV",
     cvFrench: "CV in French",
@@ -74,11 +68,6 @@ export const en = {
         title: "Software development internship, Recube",
         detail: "Designed and built a web application in JavaScript and PHP for the design team",
       },
-      {
-        when: "From April 2027",
-        title: "Internship in data analysis or AI",
-        detail: "4 to 6 months, in Paris or London",
-      },
     ],
   },
   skills: {
@@ -97,7 +86,7 @@ export const en = {
   },
   contact: {
     title: "Contact",
-    intro: "Have an internship starting around April 2027? I'd like to hear about it.",
+    intro: "Want to talk about data, a project or Formula 1? Get in touch.",
     github: "GitHub",
     linkedin: "LinkedIn",
     email: "Email",
